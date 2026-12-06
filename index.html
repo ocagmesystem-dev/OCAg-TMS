@@ -437,6 +437,76 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
   .lv-matrix-wrap{max-height:none;overflow:visible}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* Top bar: the longer system name must not collapse into a narrow column */
+.user-bar > .top-brand:empty{display:none}
+.user-bar > .header-title{flex:1 1 0;min-width:0}
+.user-bar > .header-title h1{font-size:clamp(18px,1.9vw,26px);line-height:1.15}
+.user-bar > .header-title p{font-size:clamp(11px,1vw,14px)}
+@media(max-width:900px){.user-bar{flex-wrap:wrap;padding:10px 16px}.user-bar .header-logo{height:44px}.user-bar > .header-title{flex-basis:100%}}
+/* ═══════════ LOGISTICS (admin tab + training request form) ═══════════ */
+.lg-count{background:#dc2626;color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px;margin-left:6px;line-height:1.4}
+.lg-sub{font-size:13px;color:var(--muted);margin:-8px 0 18px}
+
+/* request form (inside Add/Edit Training) */
+.lg-needs{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.lg-opt{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--border);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;background:var(--white);transition:all .15s;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);margin:0}
+.lg-opt:hover{border-color:var(--green)}
+.lg-opt:has(input:checked){background:var(--green-light);border-color:var(--green);color:var(--green);font-weight:700}
+.lg-opt input{accent-color:var(--green);width:15px;height:15px;margin:0;cursor:pointer}
+.lg-vehbox{margin-top:12px;border:1.5px dashed var(--green);border-radius:10px;padding:12px;background:#f7fbf7}
+.lg-vehgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.lg-vehgrid .form-group{margin:0}
+@media(max-width:560px){.lg-vehgrid{grid-template-columns:1fr}}
+
+/* status pills */
+.lg-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.lg-pill.pending{background:#fef3c7;color:#92400e}
+.lg-pill.partial{background:#dbeafe;color:#1e40af}
+.lg-pill.assigned{background:var(--green-light);color:var(--green)}
+.lg-pill.reviewed{background:#fee2e2;color:#991b1b}
+.lg-pill.none{background:#f3f4f6;color:#6b7280}
+.lg-warnpill{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+.lg-mini{font-size:11.5px;color:#374151;margin-top:3px;line-height:1.35}
+
+/* logistics table */
+.lg-chips{display:flex;flex-wrap:wrap;gap:4px}
+.lg-tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;background:#f3f4f6;color:#374151;white-space:nowrap}
+.lg-tag.ok{background:var(--green-light);color:var(--green);font-weight:600}
+.lg-tag.no{background:#fee2e2;color:#991b1b;font-weight:600}
+.lg-tag.wait{background:#fef3c7;color:#92400e}
+.lg-small{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.35}
+
+/* assign modal */
+.lg-sum{background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.5}
+.lg-sum b{color:var(--green)}
+.lg-row{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;background:var(--white)}
+.lg-row-head{display:flex;align-items:center;gap:9px;padding:10px 14px;background:#fafaf7;font-weight:700;font-size:13px;cursor:pointer;text-transform:none;letter-spacing:0;margin:0;color:var(--ink)}
+.lg-row-head input{accent-color:var(--green);width:16px;height:16px;margin:0}
+.lg-row-head .lg-reqtag{margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--gold-light);color:#7a5d00}
+.lg-row-body{padding:12px 14px;border-top:1px solid var(--border)}
+.lg-row-body .lg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.lg-row-body .lg-grid2{display:grid;grid-template-columns:150px 1fr;gap:10px}
+.lg-row-body .form-group{margin:0}
+.lg-req-note{font-size:12px;color:#4b5563;background:#f3f6f3;border-radius:8px;padding:7px 10px;margin-bottom:10px}
+.lg-conflict{display:none;margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12px;line-height:1.45}
+.lg-conflict.show{display:block}
+.lg-changed{margin-bottom:12px;padding:9px 12px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:12.5px;font-weight:600}
+@media(max-width:600px){.lg-row-body .lg-grid,.lg-row-body .lg-grid2{grid-template-columns:1fr}}
+
+/* fleet & drivers modal */
+.lg-res-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:700px){.lg-res-cols{grid-template-columns:1fr}}
+.lg-res-col h3{font-family:'Playfair Display',serif;font-size:16px;color:var(--green);margin:0 0 10px}
+.lg-res-list{border:1px solid var(--border);border-radius:10px;max-height:240px;overflow-y:auto;margin-bottom:10px}
+.lg-res-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px}
+.lg-res-item:last-child{border-bottom:none}
+.lg-res-item.off{opacity:.55}
+.lg-res-name{flex:1;min-width:0}
+.lg-res-name small{display:block;color:var(--muted);font-size:11px}
+.lg-res-empty{padding:16px;text-align:center;color:var(--muted);font-size:12.5px}
+.lg-res-form{display:grid;gap:8px;background:var(--cream);border-radius:10px;padding:10px}
+.lg-res-form input{width:100%}
+.lg-res-actions{display:flex;gap:6px}
 </style>
 
 <div id="loginScreen" class="login-screen">
@@ -543,6 +613,7 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
   <div class="tab active" onclick="showTab('dashboard')" id="tab-dashboard"><span>📊</span> Dashboard</div>
   <div class="tab" onclick="showTab('trainings')" id="tab-trainings"><span>📋</span> Trainings</div>
   <div class="tab" onclick="showTab('secretariat')" id="tab-secretariat" data-permission="managePersons"><span>👥</span> Secretariat</div>
+  <div class="tab" onclick="showTab('logistics')" id="tab-logistics" data-permission="manageLogistics"><span>🚐</span> Logistics<span class="lg-count" id="lgTabCount" style="display:none">0</span></div>
    
   <div class="header-date" id="headerDate"></div>
 </nav>
@@ -623,6 +694,45 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
 
 
 <!-- SECRETARIAT -->
+<!-- LOGISTICS (Administrator only) -->
+<div class="section" id="section-logistics">
+  <div class="section-header">
+    <h2>Logistics Assignment</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="LG.exportCsv()">⬇ Export CSV</button>
+      <button class="btn btn-primary" onclick="LG.openRes()">🚐 Fleet &amp; Drivers</button>
+    </div>
+  </div>
+  <p class="lg-sub">Encoders tick the logistics a training needs. Assign the vehicle, driver and equipment here — they see the result on the training record.</p>
+  <div class="stats-grid" id="lgStats"></div>
+  <div class="toolbar">
+    <input type="text" id="lgSearch" placeholder="🔍  Search training, venue, vehicle, driver…" oninput="LG.render()">
+    <select id="lgFilterStatus" onchange="LG.render()">
+      <option value="action">Needs action</option>
+      <option value="req">All with requests</option>
+      <option value="assigned">Fully assigned</option>
+      <option value="none">No logistics requested</option>
+      <option value="all">All trainings</option>
+    </select>
+    <select id="lgFilterSched" onchange="LG.render()">
+      <option value="active">Active trainings</option>
+      <option value="all">Include completed / cancelled</option>
+    </select>
+    <select id="lgFilterMonth" onchange="LG.render()">
+      <option value="">All Months</option>
+      <option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Training</th><th>Date</th><th>Venue</th><th>Requested</th><th>Assigned</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="lgBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <div class="section" id="section-secretariat">
   <div class="section-header"><h2>Secretariat Staff</h2><button class="btn btn-primary" onclick="openModal('person')" data-permission="managePersons">+ Add Person</button></div>
   <div class="person-grid" id="personGrid"></div>
@@ -844,6 +954,62 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
   </div>
 </div>
 
+<!-- MODAL: Assign Logistics (admin) -->
+<div class="modal-bg" id="modal-lgassign" style="z-index:220">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-header">
+      <h2>Assign Logistics</h2>
+      <button class="modal-close" onclick="LG.closeModal('lgassign')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="lgAssignBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="lgResetBtn" onclick="LG.resetAssign()" style="margin-right:auto">Clear Assignment</button>
+      <button class="btn btn-outline" onclick="LG.closeModal('lgassign')">Cancel</button>
+      <button class="btn btn-primary" onclick="LG.saveAssign()">Save Assignment</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Fleet & Drivers (admin) -->
+<div class="modal-bg" id="modal-lgres" style="z-index:230">
+  <div class="modal" style="max-width:780px">
+    <div class="modal-header">
+      <h2>Fleet &amp; Drivers</h2>
+      <button class="modal-close" onclick="LG.closeModal('lgres')" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="lg-res-cols">
+        <div class="lg-res-col">
+          <h3>🚐 Vehicles</h3>
+          <div class="lg-res-list" id="lgVehList"></div>
+          <div class="lg-res-form">
+            <input id="lg-v-name" placeholder="Vehicle name (e.g. KIA Besta)" autocomplete="off">
+            <input id="lg-v-plate" placeholder="Plate no. (e.g. ABC 1234)" autocomplete="off">
+            <input id="lg-v-cap" type="number" min="0" placeholder="Seating capacity (optional)">
+            <div class="lg-res-actions">
+              <button class="btn btn-primary btn-sm" id="lgVehSaveBtn" onclick="LG.saveVeh()">+ Add Vehicle</button>
+              <button class="btn btn-outline btn-sm" id="lgVehCancelBtn" onclick="LG.cancelVeh()" style="display:none">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="lg-res-col">
+          <h3>👤 Drivers</h3>
+          <div class="lg-res-list" id="lgDrvList"></div>
+          <div class="lg-res-form">
+            <input id="lg-d-name" placeholder="Driver name" autocomplete="off">
+            <input id="lg-d-contact" placeholder="Contact no. (optional)" autocomplete="off">
+            <div class="lg-res-actions">
+              <button class="btn btn-primary btn-sm" id="lgDrvSaveBtn" onclick="LG.saveDrv()">+ Add Driver</button>
+              <button class="btn btn-outline btn-sm" id="lgDrvCancelBtn" onclick="LG.cancelDrv()" style="display:none">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="LG.closeModal('lgres')">Done</button></div>
+  </div>
+</div>
+
 <!-- MODAL: Training -->
 <div class="modal-bg" id="modal-training">
   <div class="modal">
@@ -893,7 +1059,18 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
           <select id="t-status"><option>Scheduled</option><option>Ongoing</option><option>Completed</option><option>Postponed</option><option>Rescheduled</option><option>Cancelled</option></select>
         </div>
         <div class="form-group"><label>Secretariat-in-Charge</label><select id="t-secretariat" onchange="handleSecretariatChange(this)"><option value="">— Select —</option></select></div>
-        <div class="form-group full"><label>Logistics Needed</label><textarea id="t-logistics" placeholder="e.g. Projector, Meals, Certificates…"></textarea></div>
+        <div class="form-group full lg-req-group">
+          <label>Logistics Request <span style="color:var(--muted);font-weight:400;font-size:11px;text-transform:none;letter-spacing:0">(tick what this training needs — the Administrator will assign the vehicle, driver and equipment)</span></label>
+          <div class="lg-needs" id="lgNeeds"></div>
+          <div class="lg-vehbox" id="lgVehBox" style="display:none">
+            <div class="lg-vehgrid">
+              <div class="form-group"><label>Vehicle: Route / Destination</label><input id="lg-veh-route" placeholder="e.g. City Hall → Brgy. Mahayahay" autocomplete="off"></div>
+              <div class="form-group"><label>Passengers</label><input id="lg-veh-pax" type="number" min="0" placeholder="0"></div>
+              <div class="form-group"><label>Departure</label><input id="lg-veh-depart" type="time"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group full"><label>Other Logistics / Notes</label><textarea id="t-logistics" placeholder="e.g. Certificates, tarpaulin, supplies…"></textarea></div>
         <div class="form-group full"><label>Remarks / Notes</label><textarea id="t-remarks" placeholder="Optional notes…"></textarea></div>
       </div>
     </div>
@@ -1000,9 +1177,9 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
 // ═══════════════════════════════════════
 
 const APP_ACCOUNTS = [
-  {username:'admin', password:'admin123', name:'System Administrator', role:'Administrator', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:true, deleteTrainings:true, updateStatus:true, managePersons:true}},
-  {username:'encoder', password:'encoder123', name:'Training Encoder', role:'Encoder', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:true, deleteTrainings:false, updateStatus:true, managePersons:false}},
-  {username:'viewer', password:'viewer123', name:'Read-only Viewer', role:'Viewer', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:false, deleteTrainings:false, updateStatus:false, managePersons:false}}
+  {username:'admin', password:'admin123', name:'System Administrator', role:'Administrator', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:true, deleteTrainings:true, updateStatus:true, managePersons:true, manageLogistics:true}},
+  {username:'encoder', password:'encoder123', name:'Training Encoder', role:'Encoder', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:true, deleteTrainings:false, updateStatus:true, managePersons:false, manageLogistics:false}},
+  {username:'viewer', password:'viewer123', name:'Read-only Viewer', role:'Viewer', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:false, deleteTrainings:false, updateStatus:false, managePersons:false, manageLogistics:false}}
 ];
 let currentUser = null;
 
@@ -1175,6 +1352,7 @@ const CLOUD = {
         try{ renderTrainings(); }catch(_){}
         try{ renderDashboard(); }catch(_){}
         try{ renderPersons(); }catch(_){}
+        try{ if(window.LG) LG.onDataChanged(); }catch(_){}
         return true;
       }
     }catch(e){
@@ -1402,7 +1580,7 @@ function logoutUser(){
 function loadSavedUser(){
   try{
     const saved=JSON.parse(sessionStorage.getItem('oca_current_user')||'null');
-    if(saved && APP_ACCOUNTS.some(a=>a.username===saved.username)) currentUser=saved;
+    if(saved && APP_ACCOUNTS.some(a=>a.username===saved.username)){ const acc=APP_ACCOUNTS.find(a=>a.username===saved.username); saved.permissions=acc.permissions; currentUser=saved; }
   }catch(e){currentUser=null;}
   // Check if there's a pending approval in progress
   const pendingReqId = sessionStorage.getItem('oca_pending_req_id');
@@ -1429,6 +1607,7 @@ function applyAuthState(){
   updateSessionCodeDisplay();
   applyPermissions();
   if(document.getElementById('section-secretariat').classList.contains('active') && !hasPermission('managePersons')) showTab('dashboard');
+  if(document.getElementById('section-logistics').classList.contains('active') && !hasPermission('manageLogistics')) showTab('dashboard');
   renderApprovalPanel();
   // Seed default persons only after login — cloud data is already in memory by now.
   // This prevents seeding empty data before a cloud pull has run.
@@ -1829,6 +2008,7 @@ function getOverdueTrainings(){
 // ═══════════════════════════════════════
 function showTab(name){
   if(name==='secretariat' && !requirePermission('managePersons','Only an Administrator can access Secretariat management.'))return;
+  if(name==='logistics' && !requirePermission('manageLogistics','Only an Administrator can access Logistics.'))return;
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.getElementById('section-'+name).classList.add('active');
@@ -1836,6 +2016,7 @@ function showTab(name){
   if(name==='dashboard')renderDashboard();
   if(name==='trainings')renderTrainings();
   if(name==='secretariat')renderPersons();
+  if(name==='logistics'&&window.LG){LG.render();LG.pullRes();}
 }
 
 // ═══════════════════════════════════════
@@ -1881,6 +2062,7 @@ function openModal(type,id){
       document.getElementById('t-secretariat').value='';
       updateActivityDropdown();
     }
+    if(window.LG) LG.fillForm(id?trainings.find(x=>x.id===id):null);
   }
   if(type==='person'){
     editingPerson=id||null;
@@ -2178,6 +2360,7 @@ function saveTraining(){
     logistics:document.getElementById('t-logistics').value.trim(),
     remarks:document.getElementById('t-remarks').value.trim(),
   };
+  { const _prevLg=((editingTraining&&trainings.find(t=>t.id===editingTraining))||{}).lgx; const _lg=window.LG?LG.collectForm(_prevLg):_prevLg; if(_lg) obj.lgx=_lg; }
   const nowIso=new Date().toISOString();
   if(editingTraining){
     const prev=trainings.find(t=>t.id===editingTraining)||{};
@@ -2276,7 +2459,9 @@ function viewTraining(id){
     ${row('Participants',t.pax+' pax')}
     ${row('Status',badgeHtml(t.status))}
     ${row('Secretariat',secretariatLabel(t.secretariat))}
-    ${row('Logistics',t.logistics||'—')}
+    ${row('Logistics Request',window.LG?LG.requestHtml(t):'—')}
+    ${row('Logistics Assigned',window.LG?LG.assignHtml(t):'—')}
+    ${row('Other Logistics / Notes',t.logistics||'—')}
     ${row('Remarks',t.remarks||'—')}
     ${row('Date Added',fmtDateTime(t.createdAt))}
     ${row('Last Updated',fmtDateTime(t.updatedAt))}
@@ -2306,10 +2491,10 @@ function getFilteredTrainings(){
 function exportTrainings(format){
   const rows=getFilteredTrainings();
   if(!rows.length){alert('No trainings to export.');return}
-  const headers=['#','Banner/Program','Training Title','Date From','Date To','Time Start','Time End','Venue','Facilitator','Expected Pax','Status','Secretariat-in-Charge','Logistics','Remarks','Date Added','Last Updated'];
+  const headers=['#','Banner/Program','Training Title','Date From','Date To','Time Start','Time End','Venue','Facilitator','Expected Pax','Status','Secretariat-in-Charge','Logistics','Vehicle Assigned','Driver Assigned','Remarks','Date Added','Last Updated'];
   const data=rows.map((t,i)=>{
     const sec=secretariatLabel(t.secretariat); const secOut=sec==='—'?'':sec;
-    return [i+1,bannerLabel(t.banner)||'',t.title||'',t.dateFrom||'',t.dateTo||'',t.timeStart||'',t.timeEnd||'',t.venue||'',t.facilitator||'',t.pax||0,t.status||'',secOut,t.logistics||'',t.remarks||'',fmtDateTime(t.createdAt),fmtDateTime(t.updatedAt)];
+    return [i+1,bannerLabel(t.banner)||'',t.title||'',t.dateFrom||'',t.dateTo||'',t.timeStart||'',t.timeEnd||'',t.venue||'',t.facilitator||'',t.pax||0,t.status||'',secOut,t.logistics||'',(window.LG?LG.vehText(t):''),(window.LG?LG.drvText(t):''),t.remarks||'',fmtDateTime(t.createdAt),fmtDateTime(t.updatedAt)];
   });
   const ts=new Date().toISOString().slice(0,10);
   if(format==='csv'){
@@ -2362,6 +2547,7 @@ function showSyncToast(msg,isError){
 
 function renderTrainings(){
   if(!currentUser)return;
+  if(window.LG) LG.updateBadge();
   applyDateStatusAutomation();
   populateBannerFilter();
   const search=document.getElementById('searchTraining').value.toLowerCase();
@@ -2383,7 +2569,7 @@ function renderTrainings(){
     return`<tr>
       <td style="color:#9ca3af">${i+1}</td>
       <td>${t.banner?`<span class="badge badge-banner">${bannerLabel(t.banner)}</span>`:''}  </td>
-      <td><strong style="font-size:13px">${t.title}</strong></td>
+      <td><strong style="font-size:13px">${t.title}</strong>${window.LG?LG.badge(t):''}</td>
       <td>${dateStr}</td>
       <td style="white-space:nowrap">${fmtTime(t.timeStart)}</td>
       <td>${t.venue||'—'}</td>
@@ -3241,6 +3427,444 @@ function LV_stop(){ stopModule(); }
 
 // The first script already ran applyAuthState() before this file loaded: enter the right screen now.
 if(typeof currentUser!=='undefined' && currentUser) window.OCAModules.enter();
+})();
+</script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   LOGISTICS  (Training module · Administrator assigns, Encoder requests)
+
+   Data lives ON each training record (so it syncs with the existing
+   Training cloud data and survives exports/imports):
+     t.lgx = {
+       needs:  ['vehicle','sound',…],          // what the encoder requested
+       veh:    {route, pax, depart},           // vehicle trip details
+       reqBy, reqAt,                           // who/when requested
+       assign: { items:{key:{state,note}},     // state: pending|assigned|unavailable
+                 vehicleId, vehicle, plate, driverId, driver, driverContact,
+                 by, at, sig }                 // sig = snapshot to detect later changes
+     }
+   Fleet & driver lists (admin-managed) live in their own cloud row.
+   ═══════════════════════════════════════════════════════════════ */
+(function(){
+'use strict';
+
+const NEEDS=[
+  {k:'vehicle',  icon:'🚐', label:'Vehicle'},
+  {k:'sound',    icon:'🔊', label:'Sound System'},
+  {k:'projector',icon:'📽️', label:'Projector / LCD'},
+  {k:'laptop',   icon:'💻', label:'Laptop'},
+  {k:'meals',    icon:'🍽️', label:'Meals / Snacks'}
+];
+const NEED_BY={}; NEEDS.forEach(n=>NEED_BY[n.k]=n);
+const STATE_LABEL={pending:'Pending',assigned:'Assigned',unavailable:'Unavailable'};
+const STATUS_LABEL={pending:'Pending',partial:'Partially assigned',assigned:'Assigned',reviewed:'Reviewed',none:'No request'};
+const LS_RES='oca_logistics_res_v1';
+const CLOUD_RES='oca_logistics_res';
+const DONE=['Completed','Cancelled'];
+
+/* ───────── helpers ───────── */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+const nid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const notify=(m,t)=>{try{showNotification(m,t||'info')}catch(_){}};
+const isAdmin=()=>{try{return hasPermission('manageLogistics')}catch(_){return false}};
+const dRange=t=>t.dateTo&&t.dateTo!==t.dateFrom?fmtDate(t.dateFrom)+' – '+fmtDate(t.dateTo):fmtDate(t.dateFrom);
+const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+/* ───────── domain ───────── */
+function needsOf(t){return (t&&t.lgx&&Array.isArray(t.lgx.needs))?t.lgx.needs.filter(k=>NEED_BY[k]):[]}
+function itemsOf(t){return (t&&t.lgx&&t.lgx.assign&&t.lgx.assign.items)||{}}
+function stateOf(t,k){const it=itemsOf(t)[k];return (it&&it.state)||'pending'}
+function status(t){
+  const needs=needsOf(t); if(!needs.length) return 'none';
+  const st=needs.map(k=>stateOf(t,k));
+  if(st.every(s=>s==='pending')) return 'pending';
+  if(st.some(s=>s==='pending')) return 'partial';
+  if(st.every(s=>s==='assigned')) return 'assigned';
+  return 'reviewed';
+}
+function sigOf(t){
+  const l=t.lgx||{};
+  return JSON.stringify([(l.needs||[]).slice().sort(), l.veh||{}, t.dateFrom||'', t.dateTo||t.dateFrom||'', t.weeklyDay||'', t.venue||'']);
+}
+function changed(t){const a=t.lgx&&t.lgx.assign; return !!(a&&a.sig&&a.sig!==sigOf(t))}
+function occ(t){            // the actual days a training happens (honours weekly recurrence)
+  const a=t.dateFrom, b=t.dateTo||t.dateFrom; if(!a) return [];
+  const out=[]; let d=parse(a); const e=parse(b); let g=0;
+  while(d<=e&&g++<400){ if(!t.weeklyDay||d.getDay()===+t.weeklyDay) out.push(iso(d)); d.setDate(d.getDate()+1); }
+  return out;
+}
+function conflicts(t,vehId,drvId){   // other trainings that already use this vehicle/driver on the same days
+  const mine=new Set(occ(t)), res=[];
+  trainings.forEach(o=>{
+    if(o.id===t.id||o.status==='Cancelled'||o.status==='Postponed') return;
+    const a=o.lgx&&o.lgx.assign; if(!a||!a.items||!a.items.vehicle||a.items.vehicle.state!=='assigned') return;
+    const vm=!!vehId&&a.vehicleId===vehId, dm=!!drvId&&a.driverId===drvId;
+    if(!vm&&!dm) return;
+    const days=occ(o).filter(d=>mine.has(d)); if(!days.length) return;
+    res.push({t:o,vehicle:vm,driver:dm,days:days});
+  });
+  return res;
+}
+function vehText(t){const a=t.lgx&&t.lgx.assign; return (a&&a.items&&a.items.vehicle&&a.items.vehicle.state==='assigned'&&a.vehicle)?(a.vehicle+(a.plate?' ('+a.plate+')':'')):''}
+function drvText(t){const a=t.lgx&&t.lgx.assign; return (a&&a.items&&a.items.vehicle&&a.items.vehicle.state==='assigned'&&a.driver)?a.driver:''}
+
+/* ═══════════ Fleet & driver resources (admin) ═══════════ */
+let RES={vehicles:[],drivers:[]};
+let rmeta={baseRev:0,dirty:false,synced:false,tomb:[]};
+let rgen=0, rTimer=null, rPushing=false, lastResPull=0, warnedRes=false;
+let editVehId=null, editDrvId=null, assignId=null;
+
+function loadRes(){
+  try{const o=JSON.parse(localStorage.getItem(LS_RES)||'null');
+    if(o&&o.RES){RES={vehicles:o.RES.vehicles||[],drivers:o.RES.drivers||[]};rmeta=Object.assign({baseRev:0,dirty:false,synced:false,tomb:[]},o.rmeta||{},{synced:false});}
+  }catch(e){}
+}
+function saveResLocal(){try{localStorage.setItem(LS_RES,JSON.stringify({RES:RES,rmeta:rmeta}))}catch(e){}}
+function touchRes(){rgen++;rmeta.dirty=true;saveResLocal();clearTimeout(rTimer);rTimer=setTimeout(pushRes,600)}
+function mergeRes(d){
+  const tomb=new Set(rmeta.tomb||[]);
+  ['vehicles','drivers'].forEach(k=>{
+    const m=new Map(RES[k].map(x=>[x.id,x]));
+    (d[k]||[]).forEach(x=>{if(!m.has(x.id)&&!tomb.has(k+':'+x.id))m.set(x.id,x)});
+    RES[k]=[...m.values()];
+  });
+}
+async function pullRes(){
+  lastResPull=Date.now();
+  if(typeof CLOUD==='undefined'||!CLOUD._sbGet) return;
+  try{
+    const row=await CLOUD._sbGet('sync_state',CLOUD_RES);
+    if(!row||!row.value){rmeta.synced=true; if(RES.vehicles.length||RES.drivers.length) pushRes(true); return;}
+    const d=row.value; if(typeof d.rev!=='number') return;
+    rmeta.synced=true; warnedRes=false;
+    if(d.rev>rmeta.baseRev){
+      if(rmeta.dirty){mergeRes(d);rmeta.baseRev=d.rev;saveResLocal();pushRes();}
+      else{RES={vehicles:Array.isArray(d.vehicles)?d.vehicles:[],drivers:Array.isArray(d.drivers)?d.drivers:[]};rmeta.baseRev=d.rev;rmeta.tomb=[];saveResLocal();}
+      renderResLists();
+    }else if(rmeta.dirty) pushRes();
+  }catch(e){}
+}
+async function pushRes(initial){
+  if(rPushing) return;
+  if(!rmeta.synced&&initial!==true) return;
+  if(typeof CLOUD==='undefined'||!CLOUD._sbUpsert) return;
+  rPushing=true; clearTimeout(rTimer);
+  try{
+    let rev=rmeta.baseRev;
+    try{const row=await CLOUD._sbGet('sync_state',CLOUD_RES);
+      if(row&&row.value&&typeof row.value.rev==='number'){rev=Math.max(rev,row.value.rev); if(row.value.rev>rmeta.baseRev&&initial!==true) mergeRes(row.value);}
+    }catch(_){}
+    const g=rgen;
+    const payload={rev:rev+1,vehicles:RES.vehicles,drivers:RES.drivers,updatedAt:Date.now()};
+    await CLOUD._sbUpsert('sync_state',CLOUD_RES,payload);
+    rmeta.baseRev=payload.rev; rmeta.synced=true;
+    if(g===rgen){rmeta.dirty=false;rmeta.tomb=[];}else{rTimer=setTimeout(pushRes,300);}
+    saveResLocal();
+  }catch(e){
+    rmeta.dirty=true; saveResLocal();
+    if(!warnedRes){warnedRes=true;notify('Fleet & driver list saved on this device only (cloud unavailable). It will retry.','warning');}
+    rTimer=setTimeout(pushRes,8000);
+  }finally{rPushing=false}
+}
+const activeVeh=()=>RES.vehicles.filter(v=>v.active!==false);
+const activeDrv=()=>RES.drivers.filter(d=>d.active!==false);
+function resInUse(kind,id){   // is this vehicle/driver on any active training?
+  return trainings.some(t=>{const a=t.lgx&&t.lgx.assign;return a&&a[kind==='veh'?'vehicleId':'driverId']===id&&!DONE.includes(t.status)});
+}
+
+/* ── Fleet & drivers modal ── */
+function openRes(){ if(!isAdmin()) return; cancelVeh(); cancelDrv(); renderResLists(); $('modal-lgres').classList.add('open'); pullRes(); }
+function renderResLists(){
+  const vl=$('lgVehList'), dl=$('lgDrvList'); if(!vl||!dl) return;
+  vl.innerHTML=RES.vehicles.length?RES.vehicles.map(v=>
+    '<div class="lg-res-item'+(v.active===false?' off':'')+'"><div class="lg-res-name"><b>'+esc(v.name)+'</b><small>'+esc(v.plate||'No plate')+(v.cap?' · '+esc(v.cap)+' seats':'')+(v.active===false?' · inactive':'')+'</small></div>'
+    +'<button class="btn btn-outline btn-sm" onclick="LG.editVeh(\''+v.id+'\')">Edit</button>'
+    +'<button class="btn btn-outline btn-sm" onclick="LG.toggleVeh(\''+v.id+'\')">'+(v.active===false?'Activate':'Hide')+'</button>'
+    +'<button class="btn btn-danger btn-sm" onclick="LG.delVeh(\''+v.id+'\')">Del</button></div>').join('')
+    :'<div class="lg-res-empty">No vehicles yet. Add your first one below (e.g. KIA).</div>';
+  dl.innerHTML=RES.drivers.length?RES.drivers.map(d=>
+    '<div class="lg-res-item'+(d.active===false?' off':'')+'"><div class="lg-res-name"><b>'+esc(d.name)+'</b><small>'+esc(d.contact||'No contact')+(d.active===false?' · inactive':'')+'</small></div>'
+    +'<button class="btn btn-outline btn-sm" onclick="LG.editDrv(\''+d.id+'\')">Edit</button>'
+    +'<button class="btn btn-outline btn-sm" onclick="LG.toggleDrv(\''+d.id+'\')">'+(d.active===false?'Activate':'Hide')+'</button>'
+    +'<button class="btn btn-danger btn-sm" onclick="LG.delDrv(\''+d.id+'\')">Del</button></div>').join('')
+    :'<div class="lg-res-empty">No drivers yet. Add one below.</div>';
+}
+function saveVeh(){
+  const name=$('lg-v-name').value.replace(/\s+/g,' ').trim(), plate=$('lg-v-plate').value.trim(), cap=$('lg-v-cap').value.trim();
+  if(!name){notify('Vehicle name is required.','error');$('lg-v-name').focus();return}
+  if(RES.vehicles.some(v=>v.id!==editVehId&&v.name.toLowerCase()===name.toLowerCase()&&(v.plate||'').toLowerCase()===plate.toLowerCase())){notify('That vehicle is already listed.','error');return}
+  if(editVehId){const v=RES.vehicles.find(x=>x.id===editVehId); if(v){v.name=name;v.plate=plate;v.cap=cap;}}
+  else RES.vehicles.push({id:nid(),name:name,plate:plate,cap:cap,active:true});
+  touchRes(); cancelVeh(); renderResLists();
+}
+function editVeh(id){const v=RES.vehicles.find(x=>x.id===id); if(!v) return; editVehId=id; $('lg-v-name').value=v.name;$('lg-v-plate').value=v.plate||'';$('lg-v-cap').value=v.cap||''; $('lgVehSaveBtn').textContent='Save Changes';$('lgVehCancelBtn').style.display='';$('lg-v-name').focus()}
+function cancelVeh(){editVehId=null;['lg-v-name','lg-v-plate','lg-v-cap'].forEach(i=>{if($(i))$(i).value=''});if($('lgVehSaveBtn')){$('lgVehSaveBtn').textContent='+ Add Vehicle';$('lgVehCancelBtn').style.display='none'}}
+function toggleVeh(id){const v=RES.vehicles.find(x=>x.id===id); if(!v) return; v.active=(v.active===false); touchRes(); renderResLists()}
+function delVeh(id){
+  const v=RES.vehicles.find(x=>x.id===id); if(!v) return;
+  if(resInUse('veh',id)){notify(v.name+' is assigned to an active training. Use "Hide" instead, or reassign it first.','warning');return}
+  if(!confirm('Delete vehicle "'+v.name+'"?\n\nPast assignments keep their recorded vehicle name.')) return;
+  RES.vehicles=RES.vehicles.filter(x=>x.id!==id); rmeta.tomb.push('vehicles:'+id); touchRes(); renderResLists();
+}
+function saveDrv(){
+  const name=$('lg-d-name').value.replace(/\s+/g,' ').trim(), contact=$('lg-d-contact').value.trim();
+  if(!name){notify('Driver name is required.','error');$('lg-d-name').focus();return}
+  if(RES.drivers.some(d=>d.id!==editDrvId&&d.name.toLowerCase()===name.toLowerCase())){notify('That driver is already listed.','error');return}
+  if(editDrvId){const d=RES.drivers.find(x=>x.id===editDrvId); if(d){d.name=name;d.contact=contact;}}
+  else RES.drivers.push({id:nid(),name:name,contact:contact,active:true});
+  touchRes(); cancelDrv(); renderResLists();
+}
+function editDrv(id){const d=RES.drivers.find(x=>x.id===id); if(!d) return; editDrvId=id; $('lg-d-name').value=d.name;$('lg-d-contact').value=d.contact||''; $('lgDrvSaveBtn').textContent='Save Changes';$('lgDrvCancelBtn').style.display='';$('lg-d-name').focus()}
+function cancelDrv(){editDrvId=null;['lg-d-name','lg-d-contact'].forEach(i=>{if($(i))$(i).value=''});if($('lgDrvSaveBtn')){$('lgDrvSaveBtn').textContent='+ Add Driver';$('lgDrvCancelBtn').style.display='none'}}
+function toggleDrv(id){const d=RES.drivers.find(x=>x.id===id); if(!d) return; d.active=(d.active===false); touchRes(); renderResLists()}
+function delDrv(id){
+  const d=RES.drivers.find(x=>x.id===id); if(!d) return;
+  if(resInUse('drv',id)){notify(d.name+' is assigned to an active training. Use "Hide" instead, or reassign first.','warning');return}
+  if(!confirm('Delete driver "'+d.name+'"?\n\nPast assignments keep their recorded driver name.')) return;
+  RES.drivers=RES.drivers.filter(x=>x.id!==id); rmeta.tomb.push('drivers:'+id); touchRes(); renderResLists();
+}
+
+/* ═══════════ Encoder side: request fields inside Add/Edit Training ═══════════ */
+function initForm(){
+  const box=$('lgNeeds'); if(!box||box.dataset.ready) return; box.dataset.ready='1';
+  box.innerHTML=NEEDS.map(n=>'<label class="lg-opt"><input type="checkbox" value="'+n.k+'" onchange="LG.onNeedToggle()"><span>'+n.icon+' '+n.label+'</span></label>').join('');
+}
+function onNeedToggle(){
+  const c=document.querySelector('#lgNeeds input[value="vehicle"]');
+  if($('lgVehBox')) $('lgVehBox').style.display=(c&&c.checked)?'block':'none';
+}
+function fillForm(t){
+  initForm();
+  const l=(t&&t.lgx)||{}, needs=l.needs||[], v=l.veh||{};
+  document.querySelectorAll('#lgNeeds input').forEach(i=>{i.checked=needs.indexOf(i.value)>=0});
+  $('lg-veh-route').value=v.route||''; $('lg-veh-pax').value=v.pax||''; $('lg-veh-depart').value=v.depart||'';
+  onNeedToggle();
+}
+function collectForm(prev){
+  const needs=NEEDS.map(n=>n.k).filter(k=>{const i=document.querySelector('#lgNeeds input[value="'+k+'"]');return i&&i.checked});
+  const veh=needs.indexOf('vehicle')>=0?{route:$('lg-veh-route').value.trim(),pax:$('lg-veh-pax').value.trim(),depart:$('lg-veh-depart').value}:{};
+  const base=prev?JSON.parse(JSON.stringify(prev)):{};
+  if(!needs.length&&!base.assign) return undefined;                 // nothing requested, nothing assigned: keep record clean
+  const before=JSON.stringify([(base.needs||[]),(base.veh||{})]);
+  base.needs=needs; base.veh=veh;
+  if(JSON.stringify([needs,veh])!==before){                          // request actually changed
+    base.reqBy=(typeof currentUser!=='undefined'&&currentUser&&currentUser.name)||''; base.reqAt=new Date().toISOString();
+  }
+  if(base.assign&&base.assign.items){                                // drop assignment rows for items no longer requested
+    Object.keys(base.assign.items).forEach(k=>{ if(needs.indexOf(k)<0) delete base.assign.items[k]; });
+    if(needs.indexOf('vehicle')<0){['vehicleId','vehicle','plate','driverId','driver','driverContact'].forEach(k=>delete base.assign[k]);}
+  }
+  return base;
+}
+
+/* ═══════════ Display helpers used by Trainings table + View modal ═══════════ */
+function pill(st){return '<span class="lg-pill '+st+'">'+STATUS_LABEL[st]+'</span>'}
+function badge(t){            // small line under the title in the Trainings table
+  const st=status(t); if(st==='none') return '';
+  let h='<div style="margin-top:5px"><span class="lg-pill '+st+'">🚐 Logistics: '+STATUS_LABEL[st]+'</span></div>';
+  const v=vehText(t), d=drvText(t);
+  if(v) h+='<div class="lg-mini">🚐 '+esc(v)+(d?' · 👤 '+esc(d):'')+'</div>';
+  return h;
+}
+function requestHtml(t){
+  const needs=needsOf(t); if(!needs.length) return '—';
+  const l=t.lgx, v=l.veh||{};
+  let h='<div class="lg-chips">'+needs.map(k=>'<span class="lg-tag">'+NEED_BY[k].icon+' '+NEED_BY[k].label+'</span>').join('')+'</div>';
+  if(needs.indexOf('vehicle')>=0&&(v.route||v.pax||v.depart)) h+='<div class="lg-small">🚐 '+[v.route&&esc(v.route),v.pax&&esc(v.pax)+' pax',v.depart&&'depart '+esc(fmtTime(v.depart))].filter(Boolean).join(' · ')+'</div>';
+  return h;
+}
+function assignHtml(t){
+  const needs=needsOf(t); if(!needs.length) return '<span style="color:#9ca3af">No logistics requested</span>';
+  const a=(t.lgx&&t.lgx.assign)||{}, items=a.items||{};
+  let h=pill(status(t));
+  h+='<div style="margin-top:6px;display:grid;gap:4px">'+needs.map(k=>{
+    const it=items[k]||{state:'pending'}, n=NEED_BY[k], cls=it.state==='assigned'?'ok':it.state==='unavailable'?'no':'wait';
+    let txt=n.icon+' '+n.label+' — '+STATE_LABEL[it.state||'pending'];
+    if(k==='vehicle'&&it.state==='assigned') txt=n.icon+' '+esc(vehText(t))+(drvText(t)?' · 👤 '+esc(drvText(t))+(a.driverContact?' ('+esc(a.driverContact)+')':''):'');
+    else txt=esc(txt);
+    return '<div><span class="lg-tag '+cls+'">'+txt+'</span>'+(it.note?' <span class="lg-small">'+esc(it.note)+'</span>':'')+'</div>';
+  }).join('')+'</div>';
+  if(a.by) h+='<div class="lg-small">Assigned by '+esc(a.by)+(a.at?' · '+esc(fmtDateTime(a.at)):'')+'</div>';
+  return h;
+}
+function updateBadge(){
+  const el=$('lgTabCount'); if(!el) return;
+  if(!isAdmin()){el.style.display='none';return}
+  const n=trainings.filter(t=>!DONE.includes(t.status)&&(['pending','partial'].indexOf(status(t))>=0||changed(t))).length;
+  el.textContent=n; el.style.display=n?'':'none';
+}
+
+/* ═══════════ Admin: Logistics tab ═══════════ */
+function filtered(){
+  const q=($('lgSearch').value||'').trim().toLowerCase(), fs=$('lgFilterStatus').value, fa=$('lgFilterSched').value, fm=$('lgFilterMonth').value;
+  return trainings.filter(t=>{
+    if(fa==='active'&&DONE.includes(t.status)) return false;
+    const st=status(t);
+    if(fs==='action'&&!(st==='pending'||st==='partial'||changed(t))) return false;
+    if(fs==='req'&&st==='none') return false;
+    if(fs==='assigned'&&st!=='assigned') return false;
+    if(fs==='none'&&st!=='none') return false;
+    if(fm!==''&&!(t.dateFrom&&parse(t.dateFrom).getMonth()===+fm)) return false;
+    if(q){const hay=[t.title,t.venue,t.banner,vehText(t),drvText(t),t.lgx&&t.lgx.reqBy].join(' ').toLowerCase(); if(hay.indexOf(q)<0) return false;}
+    return true;
+  }).sort((a,b)=>(a.dateFrom||'').localeCompare(b.dateFrom||''));
+}
+function render(){
+  if(!$('lgBody')) return;
+  updateBadge();
+  const act=trainings.filter(t=>!DONE.includes(t.status));
+  const need=act.filter(t=>['pending','partial'].indexOf(status(t))>=0||changed(t)).length;
+  const done=act.filter(t=>status(t)==='assigned').length;
+  let conf=0; act.forEach(t=>{const a=t.lgx&&t.lgx.assign; if(a&&a.items&&a.items.vehicle&&a.items.vehicle.state==='assigned'&&conflicts(t,a.vehicleId,a.driverId).length) conf++;});
+  $('lgStats').innerHTML=
+     '<div class="stat-card gold"><div class="stat-number">'+need+'</div><div class="stat-label">Needs Action</div></div>'
+    +'<div class="stat-card"><div class="stat-number">'+done+'</div><div class="stat-label">Fully Assigned</div></div>'
+    +'<div class="stat-card gray"><div class="stat-number">'+activeVeh().length+'</div><div class="stat-label">Vehicles</div></div>'
+    +'<div class="stat-card gray"><div class="stat-number">'+activeDrv().length+'</div><div class="stat-label">Drivers</div></div>'
+    +'<div class="stat-card red"><div class="stat-number">'+conf+'</div><div class="stat-label">Double-booked</div></div>';
+  const rows=filtered();
+  if(!rows.length){$('lgBody').innerHTML='<tr><td colspan="8"><div class="empty"><div class="icon">🚐</div><p>No trainings match this view.</p></div></td></tr>';return}
+  $('lgBody').innerHTML=rows.map((t,i)=>{
+    const st=status(t), a=(t.lgx&&t.lgx.assign)||{};
+    let warn='';
+    if(changed(t)) warn+='<div><span class="lg-warnpill">⚠ Training/request changed — re-check</span></div>';
+    if(a.items&&a.items.vehicle&&a.items.vehicle.state==='assigned'){
+      const c=conflicts(t,a.vehicleId,a.driverId);
+      if(c.length) warn+='<div><span class="lg-warnpill" title="'+esc(c.map(x=>x.t.title).join('; '))+'">⚠ Double-booked</span></div>';
+    }
+    const rec=t.weeklyDay?'<div class="lg-small">Every '+DOW[+t.weeklyDay]+'</div>':'';
+    return '<tr><td style="color:#9ca3af">'+(i+1)+'</td>'
+      +'<td><strong style="font-size:13px">'+esc(t.title)+'</strong>'+(t.banner?'<div class="lg-small">'+esc(bannerLabel(t.banner))+'</div>':'')+'</td>'
+      +'<td>'+dRange(t)+rec+'</td><td>'+esc(t.venue||'—')+'</td>'
+      +'<td>'+requestHtml(t)+(t.logistics?'<div class="lg-small">📝 '+esc(t.logistics)+'</div>':'')+(t.lgx&&t.lgx.reqBy?'<div class="lg-small">by '+esc(t.lgx.reqBy)+'</div>':'')+'</td>'
+      +'<td>'+assignHtml(t)+'</td>'
+      +'<td>'+(st==='none'?pill('none'):pill(st))+warn+'</td>'
+      +'<td><button class="btn btn-sm btn-primary" onclick="LG.openAssign(\''+esc(t.id)+'\')">'+(st==='none'||st==='pending'?'Assign':'Edit')+'</button></td></tr>';
+  }).join('');
+}
+
+/* ── Assign modal ── */
+function optList(list,sel,kind,t){
+  const days=new Set(occ(t));
+  return '<option value="">— Select —</option>'+list.filter(x=>x.active!==false||x.id===sel).map(x=>{
+    const busy=conflicts(t,kind==='veh'?x.id:null,kind==='drv'?x.id:null).length;
+    const label=kind==='veh'?(x.name+(x.plate?' — '+x.plate:'')+(x.cap?' ('+x.cap+' seats)':'')):(x.name+(x.contact?' — '+x.contact:''));
+    return '<option value="'+esc(x.id)+'"'+(x.id===sel?' selected':'')+'>'+esc(label)+(busy?'  ⚠ already booked':'')+(x.active===false?' (inactive)':'')+'</option>';
+  }).join('');
+}
+function openAssign(id){
+  if(!isAdmin()){notify('Only an Administrator can assign logistics.','warning');return}
+  const t=trainings.find(x=>x.id===id); if(!t) return;
+  assignId=id; pullRes();
+  const l=t.lgx||{}, a=l.assign||{}, items=a.items||{}, needs=needsOf(t), v=l.veh||{};
+  let h='<div class="lg-sum"><b>'+esc(t.title)+'</b><br>📅 '+dRange(t)+(t.weeklyDay?' (every '+DOW[+t.weeklyDay]+')':'')+' &nbsp;·&nbsp; 📍 '+esc(t.venue||'—')+' &nbsp;·&nbsp; 👥 '+esc(t.pax||0)+' pax'
+    +(l.reqBy?'<br><span style="color:var(--muted);font-size:12px">Requested by '+esc(l.reqBy)+(l.reqAt?' · '+esc(fmtDateTime(l.reqAt)):'')+'</span>':'')
+    +(t.logistics?'<br><span style="font-size:12px">📝 '+esc(t.logistics)+'</span>':'')+'</div>';
+  if(changed(t)) h+='<div class="lg-changed">⚠ The training dates/venue or the logistics request changed after this was assigned. Please review and save again.</div>';
+  if(!RES.vehicles.length||!RES.drivers.length) h+='<div class="lg-changed" style="background:#fff7ed;border-color:#fed7aa;color:#9a3412">No '+(!RES.vehicles.length?'vehicles':'drivers')+' listed yet. <a style="text-decoration:underline;cursor:pointer;font-weight:700" onclick="LG.openRes()">Open Fleet &amp; Drivers</a> to add them, then reopen this window.</div>';
+  h+=NEEDS.map(n=>{
+    const req=needs.indexOf(n.k)>=0, it=items[n.k]||{state:'pending',note:''};
+    let body='';
+    if(n.k==='vehicle'){
+      body+=(v.route||v.pax||v.depart?'<div class="lg-req-note">🚐 Requested trip: '+[v.route&&esc(v.route),v.pax&&esc(v.pax)+' passengers',v.depart&&'depart '+esc(fmtTime(v.depart))].filter(Boolean).join(' · ')+'</div>':'')
+        +'<div class="lg-grid"><div class="form-group"><label>Vehicle</label><select id="lgSelVeh" onchange="LG.onVehDrv()">'+optList(RES.vehicles,a.vehicleId,'veh',t)+'</select></div>'
+        +'<div class="form-group"><label>Driver</label><select id="lgSelDrv" onchange="LG.onVehDrv()">'+optList(RES.drivers,a.driverId,'drv',t)+'</select></div></div>'
+        +'<div class="lg-conflict" id="lgConflict"></div>';
+    }
+    body+='<div class="lg-grid2"><div class="form-group"><label>Status</label><select id="lgSt-'+n.k+'">'
+      +['pending','assigned','unavailable'].map(s=>'<option value="'+s+'"'+(it.state===s?' selected':'')+'>'+STATE_LABEL[s]+'</option>').join('')+'</select></div>'
+      +'<div class="form-group"><label>Note</label><input id="lgNote-'+n.k+'" placeholder="'+(n.k==='vehicle'?'e.g. Pick-up 7:00 AM at City Hall':'e.g. 2 mics + speaker')+'" value="'+esc(it.note||'')+'"></div></div>';
+    return '<div class="lg-row" data-k="'+n.k+'"><label class="lg-row-head"><input type="checkbox" class="lg-need" value="'+n.k+'" '+(req?'checked ':'')+'onchange="LG.onRowToggle(this)"> '+n.icon+' '+n.label+(req?'<span class="lg-reqtag">REQUESTED</span>':'')+'</label>'
+      +'<div class="lg-row-body" id="lgBody-'+n.k+'" style="display:'+(req?'block':'none')+'">'+body+'</div></div>';
+  }).join('');
+  $('lgAssignBody').innerHTML=h;
+  $('lgResetBtn').style.display=(t.lgx&&t.lgx.assign)?'':'none';
+  onVehDrv(true);
+  $('modal-lgassign').classList.add('open');
+}
+function onRowToggle(cb){const b=$('lgBody-'+cb.value); if(b) b.style.display=cb.checked?'block':'none'}
+function onVehDrv(silent){
+  const t=trainings.find(x=>x.id===assignId); if(!t||!$('lgSelVeh')) return;
+  const vid=$('lgSelVeh').value, did=$('lgSelDrv').value, st=$('lgSt-vehicle');
+  if(!silent&&vid&&did&&st.value==='pending') st.value='assigned';
+  const c=(vid||did)?conflicts(t,vid||null,did||null):[], box=$('lgConflict');
+  if(c.length){
+    box.classList.add('show');
+    box.innerHTML='⚠ <b>Double-booking:</b><br>'+c.map(x=>'• '+(x.vehicle&&x.driver?'Vehicle and driver':x.vehicle?'Vehicle':'Driver')+' already assigned to <b>'+esc(x.t.title)+'</b> ('+esc(dRange(x.t))+')').join('<br>');
+  }else{box.classList.remove('show');box.innerHTML='';}
+}
+function saveAssign(){
+  if(!isAdmin()) return;
+  const t=trainings.find(x=>x.id===assignId); if(!t) return;
+  const needs=NEEDS.map(n=>n.k).filter(k=>{const i=document.querySelector('.lg-need[value="'+k+'"]');return i&&i.checked});
+  const items={};
+  needs.forEach(k=>{items[k]={state:$('lgSt-'+k).value,note:$('lgNote-'+k).value.trim()}});
+  const a={items:items,by:(currentUser&&currentUser.name)||'',at:new Date().toISOString()};
+  if(items.vehicle&&items.vehicle.state==='assigned'){
+    const vid=$('lgSelVeh').value, did=$('lgSelDrv').value;
+    if(!vid||!did){notify('Select both a vehicle and a driver, or set the Vehicle status to Pending/Unavailable.','error');return}
+    const v=RES.vehicles.find(x=>x.id===vid)||{}, d=RES.drivers.find(x=>x.id===did)||{};
+    a.vehicleId=vid;a.vehicle=v.name||'';a.plate=v.plate||'';a.driverId=did;a.driver=d.name||'';a.driverContact=d.contact||'';
+    const c=conflicts(t,vid,did);
+    if(c.length&&!confirm('Double-booking warning:\n\n'+c.map(x=>'• '+(x.vehicle&&x.driver?'Vehicle and driver':x.vehicle?'Vehicle':'Driver')+(x.vehicle&&x.driver?' are':' is')+' already assigned to "'+x.t.title+'" ('+dRange(x.t)+')').join('\n')+'\n\nSave this assignment anyway?')) return;
+  }
+  if(!needs.length){ if(t.lgx){delete t.lgx.assign;t.lgx.needs=[];} }
+  else{
+    t.lgx=Object.assign({},t.lgx||{});
+    if(!t.lgx.reqAt){t.lgx.reqBy=a.by+' (added by admin)';t.lgx.reqAt=a.at;}
+    t.lgx.needs=needs; if(needs.indexOf('vehicle')<0) t.lgx.veh={}; else t.lgx.veh=t.lgx.veh||{};
+    a.sig=sigOf(t); t.lgx.assign=a;
+  }
+  saveTrainings(); closeModal('lgassign'); render(); try{renderTrainings();renderDashboard()}catch(_){}
+  notify('Logistics saved.','info');
+}
+function resetAssign(){
+  const t=trainings.find(x=>x.id===assignId); if(!t||!t.lgx) return;
+  if(!confirm('Clear all logistics assignments for this training? The encoder\'s request stays.')) return;
+  delete t.lgx.assign; saveTrainings(); closeModal('lgassign'); render(); try{renderTrainings()}catch(_){}
+}
+function closeModal(k){const m=$('modal-'+k); if(m) m.classList.remove('open')}
+
+/* ── Export ── */
+function exportCsv(){
+  if(!isAdmin()) return;
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=[['Training','Program','Date From','Date To','Venue','Pax','Requested','Trip Details','Vehicle','Driver','Driver Contact','Other Items','Status','Assigned By','Assigned At']];
+  filtered().forEach(t=>{
+    const a=(t.lgx&&t.lgx.assign)||{}, v=(t.lgx&&t.lgx.veh)||{}, needs=needsOf(t);
+    const others=needs.filter(k=>k!=='vehicle').map(k=>NEED_BY[k].label+': '+STATE_LABEL[stateOf(t,k)]+((itemsOf(t)[k]&&itemsOf(t)[k].note)?' ('+itemsOf(t)[k].note+')':'')).join('; ');
+    rows.push([t.title,bannerLabel(t.banner)||'',t.dateFrom||'',t.dateTo||t.dateFrom||'',t.venue||'',t.pax||0,needs.map(k=>NEED_BY[k].label).join('; '),[v.route,v.pax&&v.pax+' pax',v.depart].filter(Boolean).join(' | '),vehText(t),drvText(t),a.driverContact||'',others,STATUS_LABEL[status(t)],a.by||'',a.at?fmtDateTime(a.at):'']);
+  });
+  downloadBlob('\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'logistics_'+new Date().toISOString().slice(0,10)+'.csv','text/csv;charset=utf-8;');
+}
+
+/* ── hooks ── */
+function onDataChanged(){      // called after the Training cloud data refreshes
+  updateBadge();
+  if(isAdmin()&&document.getElementById('section-logistics').classList.contains('active')) render();
+  if(isAdmin()&&Date.now()-lastResPull>20000) pullRes();
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('#modal-lgassign.open,#modal-lgres.open').forEach(m=>m.classList.remove('open')); });
+
+window.LG={
+  render:render, openAssign:openAssign, saveAssign:saveAssign, resetAssign:resetAssign, onRowToggle:onRowToggle, onVehDrv:onVehDrv,
+  openRes:openRes, closeModal:closeModal, exportCsv:exportCsv,
+  saveVeh:saveVeh, editVeh:editVeh, cancelVeh:cancelVeh, toggleVeh:toggleVeh, delVeh:delVeh,
+  saveDrv:saveDrv, editDrv:editDrv, cancelDrv:cancelDrv, toggleDrv:toggleDrv, delDrv:delDrv,
+  onNeedToggle:onNeedToggle, fillForm:fillForm, collectForm:collectForm,
+  badge:badge, requestHtml:requestHtml, assignHtml:assignHtml, vehText:vehText, drvText:drvText, updateBadge:updateBadge,
+  onDataChanged:onDataChanged, pullRes:pullRes,
+  _res:()=>({RES:RES,rmeta:rmeta})
+};
+
+/* init */
+loadRes(); initForm();
+if(typeof currentUser!=='undefined'&&currentUser){ try{renderTrainings()}catch(_){} if(isAdmin()) pullRes(); }
 })();
 </script>
 
