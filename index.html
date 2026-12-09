@@ -7,7 +7,7 @@
 <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin-allow-popups">
 <title>OCAg Admin Information Management System – Maasin City</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
   :root {
     --green:#2d6a2d;--green-mid:#3d8b3d;--green-light:#e8f5e8;
@@ -278,6 +278,119 @@ body:not(.auth-locked) .user-bar{
   .btn-reject:hover{background:#fee2e2}
   .notif-dot{display:inline-block;width:8px;height:8px;background:#f97316;border-radius:50%;animation:pulse 1.6s infinite;margin-left:4px;vertical-align:middle}
 
+
+  /* ═════ Dashboard · live analytics ═════ */
+  .an-livebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .an-livebar-l{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+  .an-livebar-l b{color:var(--ink);font-size:14px}
+  .an-livebar-r{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .an-livebar select{padding:7px 10px;border:1.5px solid var(--border);border-radius:7px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+  .an-livebar select:focus-visible,.an-kpi:focus-visible,.an-leg-row:focus-visible,.an-bar-row:focus-visible,.an-heat-cell:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .an-pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22a447;position:relative;flex-shrink:0}
+  .an-pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:anPulse 2s ease-out infinite}
+  .an-pulse.gold{background:#e3b72a;margin-right:7px}
+  @keyframes anPulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(3);opacity:0}}
+
+  /* now band */
+  .an-now{display:grid;grid-template-columns:1.6fr 1fr;background:var(--green);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow-lg);margin-bottom:18px;overflow:hidden}
+  .an-now-main{padding:24px 28px}
+  .an-now-side{padding:24px 28px;background:rgba(0,0,0,.14)}
+  .an-now-k{font-size:13px;font-weight:600;opacity:.85;display:flex;align-items:center}
+  .an-cd{font-family:'DM Sans',sans-serif;font-weight:500;font-size:46px;line-height:1.1;letter-spacing:-.5px;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+  .an-now-t{font-family:'Playfair Display',serif;font-size:19px;font-weight:600;line-height:1.3}
+  .an-now-m{font-size:13px;opacity:.82;margin-top:5px;line-height:1.5}
+  .an-now-big{font-family:'Playfair Display',serif;font-size:46px;font-weight:700;line-height:1.1;margin:8px 0 4px;color:#f3d46a}
+
+  /* KPI ribbon */
+  .an-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:22px}
+  .an-kpi{background:#fff;padding:18px 18px 16px;min-width:0}
+  .an-kpi[role=button]{cursor:pointer}
+  .an-kpi[role=button]:hover{background:#fffaf5}
+  .an-kpi-label{font-size:13px;font-weight:600;color:var(--muted)}
+  .an-kpi-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:8px 0 6px}
+  .an-kpi-num{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;color:var(--green);line-height:1;font-variant-numeric:tabular-nums}
+  .an-kpi.warn .an-kpi-num{color:#dc2626}
+  .an-kpi:nth-child(4) .an-kpi-num{color:var(--gold)}
+  .an-spark{width:72px;height:24px;color:var(--green-mid);flex-shrink:0}
+  .an-kpi-sub{font-size:12px;color:var(--muted);line-height:1.4}
+  .an-flash{animation:anFlash 1.6s ease-out}
+  @keyframes anFlash{0%{background:#fdf3c4}100%{background:#fff}}
+
+  /* layout */
+  .an-grid-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-bottom:24px;align-items:stretch}
+  .an-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:24px;align-items:stretch}
+  .an-chip{font-size:12px;color:var(--muted);font-weight:500}
+
+  /* trend */
+  .an-svg{width:100%;height:auto;display:block}
+  .an-grid{stroke:#e8e8e1;stroke-width:1}
+  .an-axis{font-size:11px;fill:#8a909b;font-family:'DM Sans',sans-serif}
+  .an-axis.now{fill:var(--green);font-weight:700}
+  .an-nowband{fill:rgba(184,150,12,.09)}
+  .an-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12px;color:var(--muted)}
+  .an-legend i,.an-leg-row i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+
+  /* donut */
+  .an-donut{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+  .an-donut svg{width:100%;height:auto}
+  .an-d-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;fill:var(--ink)}
+  .an-d-lbl{font-size:10px;fill:var(--muted)}
+  .an-leg-list{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .an-leg-row{display:grid;grid-template-columns:16px 1fr auto 40px;align-items:center;gap:4px;background:none;border:none;font:inherit;font-size:13px;padding:5px 6px;border-radius:6px;cursor:pointer;text-align:left;color:var(--ink)}
+  .an-leg-row:hover{background:var(--green-light)}
+  .an-leg-row.zero{opacity:.45}
+  .an-leg-row i{margin:0}
+  .an-leg-row em{font-style:normal;color:var(--muted);font-size:12px;text-align:right}
+
+  /* program bars */
+  .an-bar-row{display:grid;grid-template-columns:96px minmax(0,1fr) 62px;align-items:center;gap:10px;width:100%;background:none;border:none;font:inherit;padding:6px 6px;border-radius:6px;cursor:pointer;text-align:left;color:var(--ink)}
+  .an-bar-row:hover{background:var(--green-light)}
+  .an-bar-label{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .an-bar-track,.an-rank-track{display:block;height:8px;background:#e9ebe6;border-radius:20px;overflow:hidden}
+  .an-bar-track span,.an-rank-track span{display:block;height:100%;border-radius:20px;transition:width .6s ease}
+  .an-bar-val{text-align:right;line-height:1.2}
+  .an-bar-val b{font-size:14px;display:block}
+  .an-bar-val small{font-size:11px;color:var(--muted)}
+
+  /* heatmap */
+  .an-heat{display:grid;grid-template-columns:34px repeat(8,minmax(0,1fr));gap:5px;align-items:center;grid-auto-rows:min-content}
+  .an-heat-col{font-size:10.5px;color:var(--muted);text-align:center;padding-bottom:2px;white-space:nowrap}
+  .an-heat-col.now{color:var(--green);font-weight:700}
+  .an-heat-row{font-size:11px;color:var(--muted)}
+  .an-heat-cell{height:34px;width:100%;border:none;border-radius:6px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:#e9ece5;padding:0}
+  .an-heat-cell.empty{color:transparent;background:#eceee8}
+  .an-heat-cell.today{box-shadow:0 0 0 2px var(--gold)}
+  .an-heat-foot{font-size:12px;color:var(--muted);margin-top:12px}
+
+  /* ranks + signals */
+  .an-rank{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 24px;align-items:center;gap:10px;padding:6px 0;font-size:13px}
+  .an-rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .an-rank-track span{background:var(--green-mid)}
+  .an-rank b{text-align:right}
+  .an-sig{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+  .an-sig:last-child{border-bottom:none}
+  .an-sig span{color:var(--muted)}
+  .an-sig b{text-align:right}
+
+  #anTip{position:fixed;z-index:9999;display:none;pointer-events:none;background:#1f2a1f;color:#fff;font-size:12px;line-height:1.5;padding:8px 11px;border-radius:7px;max-width:260px;white-space:pre-line;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+  @media(max-width:1180px){.an-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.an-grid-3{grid-template-columns:1fr 1fr}}
+  @media(max-width:860px){.an-grid-2,.an-grid-3,.an-now{grid-template-columns:1fr}}
+  @media(max-width:560px){.an-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.an-donut{grid-template-columns:1fr}.an-cd{font-size:36px}.an-bar-row{grid-template-columns:80px minmax(0,1fr) 56px}}
+  @media(prefers-reduced-motion:reduce){.an-pulse::after,.an-flash{animation:none}.an-bar-track span,.an-rank-track span{transition:none}}
+
+  /* ═════ Administrator · side navigation ═════ */
+  .app-shell{display:contents}
+  @media(min-width:901px){
+    body.role-admin .app-shell{display:grid;grid-template-columns:236px minmax(0,1fr);align-items:start}
+    body.role-admin #trainNav,body.role-admin #leaveNav{grid-column:1;grid-row:1;position:sticky;top:0;height:100vh;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:18px 12px;border-bottom:none;border-right:1px solid var(--border);overflow-x:hidden;overflow-y:auto}
+    body.role-admin #trainMain,body.role-admin #leaveMain{grid-column:2;grid-row:1;min-width:0}
+    body.role-admin .tab,body.role-admin .lv-tab{width:100%;justify-content:flex-start;text-align:left;padding:12px 14px;border-bottom:none;border-left:3px solid transparent;border-radius:8px;font-size:14.5px}
+    body.role-admin .tab:hover,body.role-admin .lv-tab:hover{background:var(--green-light)}
+    body.role-admin .tab.active,body.role-admin .lv-tab.active{background:var(--green-light);border-left-color:var(--green)}
+    body.role-admin #trainNav .header-date,body.role-admin .lv-sync{margin:auto 0 0;padding:14px 6px 0;font-size:13px}
+    body.role-admin .lv-sync{flex-direction:column;align-items:flex-start;gap:8px}
+  }
 </style>
 </head>
 <body>
@@ -524,38 +637,15 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
     </div>
     <div class="login-divider"></div>
     <h2>Admin Information Management System</h2>
-    <p>Choose how you want to log in.</p>
-    <form onsubmit="loginUser(event)" autocomplete="off">
-      <div class="role-choice-wrap">
-        <div class="role-choice selected" id="roleChoiceAdmin" onclick="selectLoginRole('Administrator')">
-          <span class="role-emoji">🛡️</span>
-          <div class="role-name">Admin</div>
-          <div class="role-sub">Full access</div>
-        </div>
-        <div class="role-choice" id="roleChoiceEncoder" onclick="selectLoginRole('Encoder')">
-          <span class="role-emoji">📝</span>
-          <div class="role-name">Encoder</div>
-          <div class="role-sub">Login Directly</div>
-        </div>
-      </div>
-      <div class="form-group role-field active" id="fieldAdmin">
-        <label>Admin Sign In</label>
-        <div class="google-btn-container" style="margin:14px 0 4px">
-          <div id="g_id_onload"
-            data-client_id="441887560212-21sd1t9e0g7bu8hir3qqskp60ippg0nj.apps.googleusercontent.com"
-            data-callback="handleCredentialResponse"></div>
-          <div id="g_id_button" style="display:flex;justify-content:center"></div>
-        </div>
-      </div>
-      <div class="form-group role-field" id="fieldEncoder">
-        <div style="background:var(--green-light);border:1px solid var(--green);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--green);text-align:center;line-height:1.6">
-          ☁ Your data syncs automatically.<br>
-          <span style="font-size:11px;opacity:.8">Click Login.</span>
-        </div>
-        <input type="hidden" id="loginSessionCode" value="supabase">
-      </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;height:46px">Login</button>
+    <p id="authSubtitle">Sign in with your account.</p>
+    <form id="authForm" onsubmit="authSubmit(event)">
+      <div class="form-group" id="authNameWrap" style="display:none"><label>Full name</label><input type="text" id="authName" autocomplete="name" style="width:100%"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="authEmail" required autocomplete="email" style="width:100%"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="authPassword" required minlength="8" autocomplete="current-password" style="width:100%"></div>
+      <button type="submit" id="authBtn" class="btn btn-primary" style="width:100%;justify-content:center;height:46px">Sign in</button>
       <div id="loginError" style="display:none;margin-top:12px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:13px;text-align:center"></div>
+      <div id="authNotice" style="display:none;margin-top:12px;background:var(--green-light);color:var(--green);border:1px solid var(--green);border-radius:10px;padding:10px 12px;font-size:13px;text-align:center"></div>
+      <p style="text-align:center;margin-top:14px;font-size:13px"><a href="#" id="authToggle" onclick="authToggle(event)" style="color:var(--green);font-weight:600">New here? Create an account</a></p>
     </form>
   </div>
 </div>
@@ -611,9 +701,11 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
     <span class="session-code-pill" id="currentSessionCode">☁ Supabase</span>
   </div>
   <button class="btn btn-outline btn-sm" id="switchModuleBtn" onclick="OCAModules.switch()" title="Back to module selection">⇄ Switch Module</button>
+  <button class="btn btn-outline btn-sm" id="manageUsersBtn" style="display:none" onclick="openUsersModal()">👤 Manage users</button>
   <button class="btn btn-outline btn-sm" onclick="logoutUser()">Logout</button>
 </div>
 
+<div class="app-shell" id="trainShell">
 <nav id="trainNav">
   <div class="tab active" onclick="showTab('dashboard')" id="tab-dashboard"><span>📊</span> Dashboard</div>
   <div class="tab" onclick="showTab('trainings')" id="tab-trainings"><span>📋</span> Trainings</div>
@@ -627,15 +719,23 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
 
 <!-- DASHBOARD -->
 <div class="section active" id="section-dashboard">
-  <div class="stats-grid" id="statsGrid"></div>
+  <div class="an-livebar">
+    <div class="an-livebar-l"><span class="an-pulse"></span><b>Live analytics</b><span id="anStamp">Updated just now</span></div>
+    <div class="an-livebar-r">
+      <label for="anPeriod">Period</label>
+      <select id="anPeriod" onchange="setAnalyticsPeriod(this.value)"></select>
+      <button class="btn btn-outline btn-sm" onclick="renderDashboard()" title="Recalculate now">Refresh</button>
+    </div>
+  </div>
+  <div class="an-kpis" id="statsGrid"></div>
   <div id="approvalPanel" class="approval-panel"></div>
   <div id="trainingAlerts"></div>
   <div class="card" id="todayCard" style="margin-bottom:20px;display:none">
     <div class="card-header"><h3>📍 Today's Trainings</h3><span id="todayCount" style="font-size:12px;color:var(--muted)"></span></div>
     <div class="card-body" id="todayList"></div>
   </div>
-  <div class="dash-grid">
-    <div class="card">
+  <div class="an-grid-2">
+    <div class="card" id="upcomingCard">
       <div class="card-header">
         <h3>📅 Upcoming Trainings</h3>
         <div style="display:flex;align-items:center;gap:8px">
@@ -648,13 +748,19 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
       <div class="card-body" id="upcomingList"></div>
     </div>
     <div class="card">
-      <div class="card-header"><h3>🌾 Activities by Banner/Program</h3></div>
-      <div class="card-body" id="bannerSummary"></div>
+      <div class="card-header"><h3>📈 Activities per Month</h3><span class="an-chip an-period-chip"></span></div>
+      <div class="card-body" id="anTrend"></div>
     </div>
   </div>
-  <div style="margin-top:20px" class="card">
-    <div class="card-header"><h3>📌 Training Status Overview</h3></div>
-    <div class="card-body" id="statusSummary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px"></div>
+  <div class="an-grid-2">
+    <div class="card">
+      <div class="card-header"><h3>🌾 Programs</h3><span class="an-chip an-period-chip"></span></div>
+      <div class="card-body" id="anPrograms"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>🗓️ Weekly Workload</h3><span class="an-chip">Mon–Fri</span></div>
+      <div class="card-body" id="anHeat"></div>
+    </div>
   </div>
 </div>
 
@@ -744,8 +850,10 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
 </div>
 
 </main>
+</div>
 
 <!-- ═════════════════ LEAVE CALENDAR MODULE ═════════════════ -->
+<div class="app-shell" id="leaveShell">
 <nav id="leaveNav" aria-label="Leave Calendar sections">
   <button class="lv-tab active" id="lvtab-calendar" onclick="LV.tab('calendar')"><span>📅</span> Calendar</button>
   <button class="lv-tab" id="lvtab-entries" onclick="LV.tab('entries')"><span>📝</span> Leave Entries</button>
@@ -872,6 +980,7 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
   </div>
 
 </main>
+</div>
 
 <!-- MODAL: Leave entry -->
 <div class="modal-bg" id="modal-lv-entry" style="z-index:210">
@@ -1183,9 +1292,9 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
 // ═══════════════════════════════════════
 
 const APP_ACCOUNTS = [
-  {username:'admin', password:'admin123', name:'System Administrator', role:'Administrator', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:true, deleteTrainings:true, updateStatus:true, managePersons:true, manageLogistics:true}},
-  {username:'encoder', password:'encoder123', name:'Training Encoder', role:'Encoder', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:true, deleteTrainings:false, updateStatus:true, managePersons:false, manageLogistics:false}},
-  {username:'viewer', password:'viewer123', name:'Read-only Viewer', role:'Viewer', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:false, deleteTrainings:false, updateStatus:false, managePersons:false, manageLogistics:false}}
+  {username:'admin', name:'System Administrator', role:'Administrator', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:true, deleteTrainings:true, updateStatus:true, managePersons:true, manageLogistics:true}},
+  {username:'encoder', name:'Training Encoder', role:'Encoder', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:true, deleteTrainings:false, updateStatus:true, managePersons:false, manageLogistics:false}},
+  {username:'viewer', name:'Read-only Viewer', role:'Viewer', permissions:{viewDashboard:true, viewTrainings:true, writeTrainings:false, deleteTrainings:false, updateStatus:false, managePersons:false, manageLogistics:false}}
 ];
 let currentUser = null;
 
@@ -1585,7 +1694,7 @@ function logoutUser(){
 }
 function loadSavedUser(){
   try{
-    const saved=JSON.parse(sessionStorage.getItem('oca_current_user')||'null');
+    const saved=null; /* identity now comes from Supabase Auth */
     if(saved && APP_ACCOUNTS.some(a=>a.username===saved.username)){ const acc=APP_ACCOUNTS.find(a=>a.username===saved.username); saved.permissions=acc.permissions; currentUser=saved; }
   }catch(e){currentUser=null;}
   // Check if there's a pending approval in progress
@@ -1605,6 +1714,7 @@ function loadSavedUser(){
 function applyAuthState(){
   if(!currentUser){document.body.classList.add('auth-locked');return;}
   document.body.classList.remove('auth-locked');
+  document.body.classList.toggle('role-admin',currentUser.role==='Administrator');
   document.getElementById('currentUserName').textContent=currentUser.name;
   document.getElementById('currentUserRole').textContent=currentUser.role;
   // Show session-code controls only for Administrator
@@ -2618,6 +2728,277 @@ function renderPersons(){
 // ═══════════════════════════════════════
 // RENDER DASHBOARD
 // ═══════════════════════════════════════
+// ═══════════════════════════════════════
+// LIVE ANALYTICS (dashboard)
+// ═══════════════════════════════════════
+const AN={last:Date.now(),timer:null,prev:{}};
+const AN_STATUS=[
+  {k:'Completed',c:'#9ca3af'},{k:'Ongoing',c:'#b8960c'},{k:'Scheduled',c:'#2d6a2d'},
+  {k:'Rescheduled',c:'#2563eb'},{k:'Postponed',c:'#ea580c'},{k:'Cancelled',c:'#dc2626'}
+];
+const AN_BANNER_COLORS={'RBO':'#2d6a2d','RICE':'#4a90a4','CORN & CASSAVA':'#b8960c','HVC':'#5d8a3c','ABACA':'#8b5e3c','LIVESTOCK':'#9b4e4e','RIC':'#6b5b9b','SCALE UP':'#2d7a6a','HVC/MIAN':'#4e7a2d','HVC (COCONUT)':'#8a7a2d','ABE':'#6a4e8b'};
+const AN_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function anEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function anPad(n){return String(n).padStart(2,'0')}
+function anKey(d){return d.getFullYear()+'-'+anPad(d.getMonth()+1)+'-'+anPad(d.getDate())}
+function anParse(k){const p=String(k).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function anInactive(t){return ['Cancelled','Postponed'].includes(t.status)}
+function anOccurs(t,d){
+  if(!t.dateFrom||anInactive(t))return false;
+  const k=anKey(d);
+  if(compareDateKey(t.dateFrom,k)>0||compareDateKey(effectiveEndDate(t),k)<0)return false;
+  if(t.weeklyDay)return d.getDay()===parseInt(t.weeklyDay,10);
+  return true;
+}
+function anMonday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+(x.getDay()===0?-6:1-x.getDay()));return x}
+function anNice(max){
+  if(max<=4)return{max:4,step:1};
+  const raw=max/4,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;
+  const s=(f<=1?1:f<=2?2:f<=5?5:10)*p;
+  return{max:s*4,step:s};
+}
+function anFmtCd(ms){
+  const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
+  return d>0?`${d}d ${h}h ${m}m`:`${anPad(h)}:${anPad(m)}:${anPad(sec)}`;
+}
+
+/* ── period handling ── */
+function anRange(){
+  const now=new Date(),p=window._anPeriod||'year';
+  let s,e,label;
+  if(p==='12m'){s=new Date(now.getFullYear(),now.getMonth()-11,1);e=new Date(now.getFullYear(),now.getMonth()+1,0);label='Last 12 months'}
+  else if(p==='all'){
+    const ks=trainings.map(t=>t.dateFrom).filter(Boolean).sort();
+    if(!ks.length){s=new Date(now.getFullYear(),0,1);e=new Date(now.getFullYear(),11,31)}
+    else{s=anParse(ks[0]);s=new Date(s.getFullYear(),s.getMonth(),1);const l=anParse(ks[ks.length-1]);e=new Date(l.getFullYear(),l.getMonth()+1,0)}
+    const cap=new Date(e.getFullYear(),e.getMonth()-35,1);if(s<cap)s=cap;
+    label='All time';
+  }else{
+    const y=p==='year'?now.getFullYear():+p;
+    s=new Date(y,0,1);e=new Date(y,11,31);label=String(y);
+  }
+  const months=[];
+  for(let d=new Date(s.getFullYear(),s.getMonth(),1);d<=e;d=new Date(d.getFullYear(),d.getMonth()+1,1))months.push({y:d.getFullYear(),m:d.getMonth()});
+  return{s:anKey(s),e:anKey(e),label,months};
+}
+function setAnalyticsPeriod(v){window._anPeriod=v;renderAnalytics()}
+function anFillPeriodSelect(){
+  const sel=document.getElementById('anPeriod');if(!sel)return;
+  const cur=new Date().getFullYear(),years=new Set();
+  trainings.forEach(t=>{if(t.dateFrom){const y=+t.dateFrom.slice(0,4);if(y&&y!==cur)years.add(y)}});
+  let h=`<option value="year">This year (${cur})</option><option value="12m">Last 12 months</option><option value="all">All time</option>`;
+  [...years].sort((a,b)=>b-a).forEach(y=>{h+=`<option value="${y}">${y}</option>`});
+  if(sel.dataset.sig!==h){sel.innerHTML=h;sel.dataset.sig=h}
+  sel.value=window._anPeriod||'year';
+}
+
+/* ── next-up lookup (drives the live countdown) ── */
+function anNext(){
+  const now=new Date();let best=null;
+  trainings.forEach(t=>{
+    if(!t.dateFrom||['Cancelled','Postponed','Completed'].includes(t.status))return;
+    const endKey=effectiveEndDate(t);
+    const tm=String(t.timeStart||'').match(/^(\d{1,2}):(\d{2})/);
+    const hh=tm?+tm[1]:8,mm=tm?+tm[2]:0;
+    for(let i=0;i<90;i++){
+      const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),k=anKey(d);
+      if(compareDateKey(k,t.dateFrom)<0)continue;
+      if(compareDateKey(k,endKey)>0)break;
+      if(t.weeklyDay&&d.getDay()!==parseInt(t.weeklyDay,10))continue;
+      d.setHours(hh,mm,0,0);
+      if(d<=now)continue;
+      if(!best||d<best.at)best={t,at:d};
+      break;
+    }
+  });
+  return best;
+}
+
+/* ── tiny SVG helpers ── */
+function anSpark(vals){
+  const W=72,H=24,max=Math.max(1,...vals),step=W/(vals.length-1||1);
+  const pts=vals.map((v,i)=>[+(i*step).toFixed(1),+(H-3-(v/max)*(H-8)).toFixed(1)]);
+  const l=pts[pts.length-1];
+  return`<svg class="an-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${l[0]}" cy="${l[1]}" r="2.6" fill="currentColor"/></svg>`;
+}
+
+/* ── main render ── */
+function renderAnalytics(){
+  anInit();
+  const now=new Date(),today=todayKey(),R=anRange();
+  AN.last=Date.now();
+  anFillPeriodSelect();
+
+  /* base sets */
+  const all=trainings;
+  const inP=all.filter(t=>t.dateFrom&&compareDateKey(t.dateFrom,R.s)>=0&&compareDateKey(t.dateFrom,R.e)<=0);
+  const live=inP.filter(t=>!anInactive(t));               // activities that actually run
+  const overdue=getOverdueTrainings();
+  const curKey=now.getFullYear()+'-'+anPad(now.getMonth()+1),prevD=new Date(now.getFullYear(),now.getMonth()-1,1);
+  const prevKey=prevD.getFullYear()+'-'+anPad(prevD.getMonth()+1);
+  const inMonth=k=>all.filter(t=>t.dateFrom&&t.dateFrom.slice(0,7)===k).length;
+  const mThis=inMonth(curKey),mPrev=inMonth(prevKey);
+
+  /* ── KPIs ── */
+  const weekStart=anMonday(now);
+  const weekDays=[0,1,2,3,4].map(i=>new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+i));
+  const thisWeek=all.filter(t=>weekDays.some(d=>anOccurs(t,d))).length;
+  const completed=all.filter(t=>t.status==='Completed');
+  const ended=completed.length+overdue.length;
+  const rate=ended?Math.round(completed.length/ended*100):null;
+  const paxDone=completed.reduce((a,t)=>a+(+t.pax||0),0);
+  const paxPlan=all.filter(t=>!anInactive(t)).reduce((a,t)=>a+(+t.pax||0),0);
+  const bannerAll={};all.forEach(t=>{if(t.banner)bannerAll[t.banner]=(bannerAll[t.banner]||0)+1});
+  const topBanner=Object.entries(bannerAll).sort((a,b)=>b[1]-a[1])[0];
+  const sparkVals=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);sparkVals.push(inMonth(d.getFullYear()+'-'+anPad(d.getMonth()+1)))}
+  const dm=mThis-mPrev;
+  const kpis=[
+    {k:'total',v:all.length,label:'Total activities',sub:`${mThis} this month (${dm>=0?'+':''}${dm} vs last)`,spark:sparkVals},
+    {k:'week',v:thisWeek,label:'This week',sub:`${all.filter(t=>t.status==='Ongoing').length} ongoing now`},
+    {k:'rate',v:rate==null?'—':rate+'%',label:'Completion rate',sub:ended?`${completed.length} of ${ended} ended activities`:'No ended activities yet'},
+    {k:'pax',v:paxDone.toLocaleString(),label:'Participants reached',sub:`of ${paxPlan.toLocaleString()} expected`},
+    {k:'due',v:overdue.length,label:'Needs update',sub:overdue.length?'Mark done or reschedule':'Everything is up to date',cls:overdue.length?'warn':'',go:overdue.length?'alerts':''},
+    {k:'prog',v:Object.keys(bannerAll).length,label:'Active programs',sub:topBanner?`Most active: ${bannerLabel(topBanner[0])}`:'No programs yet'}
+  ];
+  const kEl=document.getElementById('statsGrid');
+  if(kEl){
+    kEl.innerHTML=kpis.map(x=>`
+      <div class="an-kpi ${x.cls||''}" data-k="${x.k}" ${x.go?`data-go="${x.go}" role="button" tabindex="0"`:''}>
+        <div class="an-kpi-label">${x.label}</div>
+        <div class="an-kpi-row"><div class="an-kpi-num">${x.v}</div>${x.spark?anSpark(x.spark):''}</div>
+        <div class="an-kpi-sub">${anEsc(x.sub)}</div>
+      </div>`).join('');
+    kpis.forEach(x=>{
+      const sig=String(x.v)+'|'+x.sub;
+      if(AN.prev[x.k]!==undefined&&AN.prev[x.k]!==sig){const el=kEl.querySelector(`[data-k="${x.k}"]`);if(el)el.classList.add('an-flash')}
+      AN.prev[x.k]=sig;
+    });
+  }
+
+  /* ── period chips ── */
+  document.querySelectorAll('.an-period-chip').forEach(el=>el.textContent=R.label);
+
+  /* ── Trend (stacked columns by month) ── */
+  const trendEl=document.getElementById('anTrend');
+  if(trendEl){
+    const rows=R.months.map(mo=>{
+      const k=mo.y+'-'+anPad(mo.m+1),c={};let n=0,pax=0;
+      inP.forEach(t=>{if(t.dateFrom.slice(0,7)===k){c[t.status]=(c[t.status]||0)+1;n++;if(!anInactive(t))pax+=(+t.pax||0)}});
+      return{mo,k,c,n,pax};
+    });
+    const peak=Math.max(0,...rows.map(r=>r.n));
+    if(!inP.length){trendEl.innerHTML=`<div class="empty"><div class="icon">📈</div><p>No activities in this period.</p></div>`}
+    else{
+      const W=640,H=250,pl=30,pr=6,pt=10,pb=26,nice=anNice(peak),n=rows.length,band=(W-pl-pr)/n,bw=Math.min(34,band*.62);
+      const y=v=>pt+(H-pt-pb)*(1-v/nice.max);
+      let g='';
+      for(let v=0;v<=nice.max;v+=nice.step){g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" class="an-grid"/><text x="${pl-6}" y="${y(v)+3.5}" text-anchor="end" class="an-axis">${v}</text>`}
+      const skip=n>18?2:1;
+      rows.forEach((r,i)=>{
+        const cx=pl+band*i+band/2,x=cx-bw/2,isNow=r.k===curKey;
+        if(isNow)g+=`<rect x="${pl+band*i}" y="${pt}" width="${band}" height="${H-pt-pb}" class="an-nowband"/>`;
+        let acc=0;
+        AN_STATUS.forEach(s=>{
+          const v=r.c[s.k]||0;if(!v)return;
+          const y1=y(acc+v),h=y(acc)-y1;
+          g+=`<rect x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(h-1,1).toFixed(1)}" rx="2" fill="${s.c}"/>`;
+          acc+=v;
+        });
+        if(i%skip===0)g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" class="an-axis ${isNow?'now':''}">${AN_MON[r.mo.m]}${n>12&&r.mo.m===0?' '+String(r.mo.y).slice(2):''}</text>`;
+        const tip=`${AN_MON[r.mo.m]} ${r.mo.y}: ${r.n} activit${r.n===1?'y':'ies'}, ${r.pax.toLocaleString()} expected pax`+AN_STATUS.filter(s=>r.c[s.k]).map(s=>`\n${s.k}: ${r.c[s.k]}`).join('');
+        g+=`<rect x="${pl+band*i}" y="${pt}" width="${band}" height="${H-pt-pb}" fill="transparent" data-tip="${anEsc(tip)}"/>`;
+      });
+      const used=AN_STATUS.filter(s=>inP.some(t=>t.status===s.k));
+      trendEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" class="an-svg" role="img" aria-label="Activities per month, ${R.label}">${g}</svg>
+        <div class="an-legend">${used.map(s=>`<span><i style="background:${s.c}"></i>${s.k}</span>`).join('')}</div>`;
+    }
+  }
+
+  /* ── Programs ── */
+  const progEl=document.getElementById('anPrograms');
+  if(progEl){
+    const b={};
+    inP.forEach(t=>{if(!t.banner)return;const o=b[t.banner]||(b[t.banner]={n:0,pax:0});o.n++;if(!anInactive(t))o.pax+=(+t.pax||0)});
+    const list=Object.entries(b).sort((a,c)=>c[1].n-a[1].n||c[1].pax-a[1].pax);
+    const max=Math.max(1,...list.map(x=>x[1].n));
+    progEl.innerHTML=list.length?list.map(([k,o])=>`
+      <button type="button" class="an-bar-row" data-go="banner" data-v="${anEsc(k)}" data-tip="${anEsc(bannerLabel(k))}: ${o.n} activities, ${o.pax.toLocaleString()} expected pax">
+        <span class="an-bar-label">${anEsc(bannerLabel(k))}</span>
+        <span class="an-bar-track"><span style="width:${Math.max(4,Math.round(o.n/max*100))}%;background:${AN_BANNER_COLORS[k]||'var(--green)'}"></span></span>
+        <span class="an-bar-val"><b>${o.n}</b><small>${o.pax.toLocaleString()} pax</small></span>
+      </button>`).join(''):`<div class="empty"><div class="icon">🌾</div><p>No program data in this period.</p></div>`;
+  }
+
+  /* ── Weekly load heatmap (Mon–Fri, 2 weeks back to 5 ahead) ── */
+  const heatEl=document.getElementById('anHeat');
+  if(heatEl){
+    const offs=[-2,-1,0,1,2,3,4,5],names=['Mon','Tue','Wed','Thu','Fri'];
+    const grid=offs.map(o=>[0,1,2,3,4].map(i=>{
+      const d=new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+o*7+i);
+      const items=all.filter(t=>anOccurs(t,d));
+      return{d,items,key:anKey(d),o};
+    }));
+    const peak=Math.max(1,...grid.flat().map(c=>c.items.length));
+    let h=`<div class="an-heat"><div class="an-heat-corner"></div>`+offs.map((o,ci)=>{
+      const d=grid[ci][0].d;return`<div class="an-heat-col ${o===0?'now':''}">${AN_MON[d.getMonth()]} ${d.getDate()}</div>`}).join('');
+    names.forEach((nm,ri)=>{
+      h+=`<div class="an-heat-row">${nm}</div>`;
+      offs.forEach((o,ci)=>{
+        const c=grid[ci][ri],n=c.items.length,a=n?(.16+.84*n/peak):0;
+        const tip=`${nm}, ${AN_MON[c.d.getMonth()]} ${c.d.getDate()}: ${n?n+' training'+(n>1?'s':''):'free'}`+c.items.slice(0,4).map(t=>'\n• '+t.title).join('');
+        h+=`<button type="button" class="an-heat-cell ${c.key===today?'today':''} ${n?'':'empty'}" style="${n?`background:rgba(45,106,45,${a.toFixed(2)});color:${a>.55?'#fff':'#1f4d1f'}`:''}" data-go="week" data-v="${o}" data-tip="${anEsc(tip)}" aria-label="${anEsc(tip.replace(/\n/g,' '))}">${n||''}</button>`;
+      });
+    });
+    heatEl.innerHTML=h+`</div><div class="an-heat-foot">Click a day to open that week in Upcoming Trainings.</div>`;
+  }
+
+  anTick(true);
+}
+
+/* ── one-time wiring: tooltip, click-through, 1 s ticker ── */
+function anInit(){
+  if(AN.timer)return;
+  const tip=document.createElement('div');tip.id='anTip';document.body.appendChild(tip);
+  document.addEventListener('mousemove',e=>{
+    const el=e.target.closest&&e.target.closest('[data-tip]');
+    if(!el){tip.style.display='none';return}
+    tip.textContent=el.getAttribute('data-tip');tip.style.display='block';
+    const w=tip.offsetWidth;let x=e.clientX+14;if(x+w>window.innerWidth-8)x=e.clientX-w-14;
+    tip.style.left=Math.max(4,x)+'px';tip.style.top=(e.clientY+16)+'px';
+  });
+  document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g)anGo(g.dataset.go,g.dataset.v)});
+  document.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('div[data-go][role=button]')){e.preventDefault();anGo(e.target.dataset.go,e.target.dataset.v)}
+  });
+  AN.timer=setInterval(anTick,1000);
+}
+function anTick(soft){
+  const sec=document.getElementById('section-dashboard');
+  if(!sec||!sec.classList.contains('active')||document.hidden||typeof currentUser==='undefined'||!currentUser)return;
+  const cd=document.getElementById('anCd');
+  if(cd&&cd.dataset.at){
+    const ms=new Date(cd.dataset.at)-new Date();
+    if(ms<=0&&soft!==true){renderDashboard();return}
+    cd.textContent=anFmtCd(Math.max(0,ms));
+  }
+  const st=document.getElementById('anStamp');
+  if(st){const s=Math.floor((Date.now()-AN.last)/1000);st.textContent=s<5?'Updated just now':s<60?`Updated ${s} s ago`:`Updated ${Math.floor(s/60)} min ago`}
+  if(soft!==true&&Date.now()-AN.last>30000)renderDashboard();
+}
+function anGo(kind,v){
+  try{
+    if(kind==='alerts'){const el=document.getElementById('trainingAlerts');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+    if(kind==='week'){window._upcomingWeekOffset=+v;renderDashboard();const c=document.getElementById('upcomingCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});return}
+    showTab('trainings');
+    ['searchTraining','filterBanner','filterStatus','filterMonth'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+    if(kind==='status')document.getElementById('filterStatus').value=v;
+    if(kind==='banner')document.getElementById('filterBanner').value=v;
+    renderTrainings();
+  }catch(err){console.error(err)}
+}
+
+
 function renderDashboard(){
   if(!currentUser)return;
   applyDateStatusAutomation();
@@ -2630,16 +3011,7 @@ function renderDashboard(){
     if(t.banner)bannerCounts[t.banner]=(bannerCounts[t.banner]||0)+1;
   });
 
-  document.getElementById('statsGrid').innerHTML=`
-    <div class="stat-card"><div class="stat-number">${trainings.length}</div><div class="stat-label">Total Activities</div></div>
-    <div class="stat-card"><div class="stat-number">${counts.Scheduled||0}</div><div class="stat-label">Scheduled</div></div>
-    <div class="stat-card gold"><div class="stat-number">${counts.Ongoing||0}</div><div class="stat-label">Ongoing Today</div></div>
-    <div class="stat-card gray"><div class="stat-number">${counts.Completed||0}</div><div class="stat-label">Completed</div></div>
-    <div class="stat-card red"><div class="stat-number">${counts.Postponed||0}</div><div class="stat-label">Postponed</div></div>
-    <div class="stat-card"><div class="stat-number">${counts.Rescheduled||0}</div><div class="stat-label">Rescheduled</div></div>
-    <div class="stat-card"><div class="stat-number">${totalPax}</div><div class="stat-label">Total Expected Pax</div></div>
-    <div class="stat-card gray"><div class="stat-number">${Object.keys(bannerCounts).length}</div><div class="stat-label">Active Programs</div></div>
-  `;
+  try{renderAnalytics()}catch(err){console.error('Analytics error',err)}
 
   const overdue=getOverdueTrainings();
   document.getElementById('trainingAlerts').innerHTML=(!hasPermission('updateStatus')?permissionNotice('You are signed in with read-only permission. Completion, postponement, rescheduling, adding, editing, and deleting actions are disabled for this account.'): '') + (!overdue.length?'':`
@@ -2738,39 +3110,6 @@ function renderDashboard(){
   if(todayBtn) todayBtn.style.display=window._upcomingWeekOffset===0?'none':'inline-flex';
   document.getElementById('upcomingList').innerHTML=rowsHtml;
 
-  // Banner breakdown
-  const maxBanner=Math.max(1,...Object.values(bannerCounts));
-  const bannerColors={'RBO':'#2d6a2d','RICE':'#4a90a4','CORN & CASSAVA':'#b8960c','HVC':'#5d8a3c','ABACA':'#8b5e3c','LIVESTOCK':'#9b4e4e','RIC':'#6b5b9b','SCALE UP':'#2d7a6a','HVC/MIAN':'#4e7a2d','HVC (COCONUT)':'#8a7a2d','ABE':'#6a4e8b'};
-  document.getElementById('bannerSummary').innerHTML=Object.entries(bannerCounts).sort((a,b)=>b[1]-a[1]).map(([b,c])=>`
-    <div class="banner-row">
-      <div class="banner-label">${bannerLabel(b)}</div>
-      <div class="banner-bar-wrap"><div class="banner-bar" style="width:${Math.round(c/maxBanner*100)}%;background:${bannerColors[b]||'var(--green)'}"></div></div>
-      <div class="banner-count">${c}</div>
-    </div>
-  `).join('')||'<div class="empty"><div class="icon">🌾</div><p>No program data yet.</p></div>';
-
-  // Status bars
-  const total=trainings.length||1;
-  const statusItems=[
-    {label:'Scheduled',count:counts.Scheduled||0,color:'var(--green)'},
-    {label:'Ongoing',count:counts.Ongoing||0,color:'var(--gold)'},
-    {label:'Completed',count:counts.Completed||0,color:'#9ca3af'},
-    {label:'Postponed',count:counts.Postponed||0,color:'#ea580c'},
-    {label:'Rescheduled',count:counts.Rescheduled||0,color:'#2563eb'},
-    {label:'Cancelled',count:counts.Cancelled||0,color:'#dc2626'},
-  ];
-  document.getElementById('statusSummary').innerHTML=statusItems.map(s=>`
-    <div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
-        <span style="font-weight:600">${s.label}</span>
-        <span style="color:var(--muted)">${s.count} / ${trainings.length}</span>
-      </div>
-      <div style="background:#e5e7eb;border-radius:20px;height:10px;overflow:hidden;margin-bottom:4px">
-        <div style="background:${s.color};height:100%;width:${Math.round(s.count/total*100)}%;border-radius:20px;transition:width .6s ease"></div>
-      </div>
-      <div style="font-size:12px;color:var(--muted)">${Math.round(s.count/total*100)}%</div>
-    </div>
-  `).join('');
 }
 
 // ═══════════════════════════════════════
@@ -2818,7 +3157,7 @@ renderTrainings();
 applyAuthState();
 
 // Render Google Sign-In button once GSI script has loaded (it's async)
-(function waitForGoogle(tries){
+(function waitForGoogle(tries){ return;
   if(tries<=0) {
     // Google Sign-In failed to load - show fallback message
     const btn = document.getElementById('g_id_button');
@@ -4255,6 +4594,111 @@ window.LG={
 loadRes(); initForm();
 if(typeof currentUser!=='undefined'&&currentUser){ try{renderTrainings()}catch(_){} if(isAdmin()) pullRes(); }
 })();
+</script>
+
+<script>
+// ── Supabase Auth: registration, sign-in, and admin-managed access ──
+const sbAuth = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const ROLE_MAP = {admin:'Administrator', encoder:'Encoder', viewer:'Viewer'};
+let authMode = 'login';
+const $a = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setToken(t){ SB_HEADERS.Authorization = 'Bearer ' + (t || SUPABASE_ANON_KEY); }
+function authNotice(msg){ const n=$a('authNotice'); n.textContent=msg||''; n.style.display=msg?'block':'none'; }
+
+function authToggle(e){
+  e.preventDefault();
+  authMode = authMode==='login' ? 'register' : 'login';
+  const r = authMode==='register';
+  $a('authNameWrap').style.display = r ? 'block' : 'none';
+  $a('authName').required = r;
+  $a('authBtn').textContent = r ? 'Create account' : 'Sign in';
+  $a('authToggle').textContent = r ? 'Already registered? Sign in' : 'New here? Create an account';
+  $a('authSubtitle').textContent = r ? 'Create an account. An administrator must approve it before you can sign in.' : 'Sign in with your account.';
+  $a('authPassword').autocomplete = r ? 'new-password' : 'current-password';
+  $a('loginError').style.display = 'none';
+  authNotice('');
+}
+
+async function authSubmit(e){
+  e.preventDefault();
+  const btn = $a('authBtn'); btn.disabled = true;
+  $a('loginError').style.display = 'none'; authNotice('');
+  const email = $a('authEmail').value.trim(), password = $a('authPassword').value;
+  try{
+    if(authMode==='register'){
+      const {data, error} = await sbAuth.auth.signUp({email, password, options:{data:{full_name:$a('authName').value.trim()}}});
+      if(error) return showLoginError(error.message);
+      if(data.session) await sbAuth.auth.signOut();
+      authToggle({preventDefault(){}});
+      authNotice('Account created. Confirm your email if asked, then wait for an administrator to approve your access.');
+    } else {
+      const {data, error} = await sbAuth.auth.signInWithPassword({email, password});
+      if(error) return showLoginError(error.message);
+      await enterApp(data.session);
+    }
+  } finally { btn.disabled = false; }
+}
+
+async function enterApp(session){
+  setToken(session.access_token);
+  const {data:p, error} = await sbAuth.from('profiles').select('email,full_name,role').eq('id', session.user.id).single();
+  if(error || !p){ showLoginError('Could not load your profile. Try again.'); return; }
+  if(!ROLE_MAP[p.role]){
+    await sbAuth.auth.signOut();
+    showLoginError('Your account is waiting for administrator approval.');
+    return;
+  }
+  const acc = APP_ACCOUNTS.find(a => a.role === ROLE_MAP[p.role]);
+  currentUser = sanitizeUser(acc);
+  currentUser.name = p.full_name || p.email;
+  currentUser.email = p.email;
+  $a('manageUsersBtn').style.display = p.role==='admin' ? '' : 'none';
+  $a('authPassword').value = '';
+  try{ p.role==='admin' ? await ensureAdminSession() : await joinEncoderSession('supabase'); }catch(_){}
+  applyAuthState();
+}
+
+/* Admin: list people and change their access */
+async function openUsersModal(){
+  let ov = $a('usersOverlay');
+  if(!ov){
+    ov = document.createElement('div'); ov.id = 'usersOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px';
+    ov.onclick = e => { if(e.target===ov) ov.remove(); };
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = `<div class="card" style="width:min(760px,100%);max-height:85vh;overflow:auto">
+    <div class="card-header"><h3>People and access</h3><button class="btn btn-outline btn-sm" onclick="this.closest('#usersOverlay').remove()">Close</button></div>
+    <div class="card-body"><p id="usersMsg" style="color:var(--muted);margin-bottom:10px">Loading…</p>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Access</th></tr></thead><tbody id="usersBody"></tbody></table></div></div></div>`;
+  const {data, error} = await sbAuth.from('profiles').select('id,email,full_name,role,created_at').order('created_at');
+  if(error){ $a('usersMsg').textContent = error.message; return; }
+  const me = (await sbAuth.auth.getUser()).data.user.id;
+  const opts = [['pending','Pending (no access)'],['viewer','Viewer (read-only)'],['encoder','Encoder'],['admin','Administrator']];
+  $a('usersMsg').textContent = 'New accounts stay Pending until you give them access. Choose Administrator to let someone else manage access.';
+  $a('usersBody').innerHTML = data.map(u => `<tr><td>${esc(u.full_name||'—')}</td><td>${esc(u.email)}</td><td>${
+    u.id===me ? '<em>You (Administrator)</em>'
+    : `<select onchange="setUserRole('${u.id}',this)">${opts.map(([v,l])=>`<option value="${v}"${u.role===v?' selected':''}>${l}</option>`).join('')}</select>`
+  }</td></tr>`).join('');
+}
+async function setUserRole(id, sel){
+  sel.disabled = true;
+  const {error} = await sbAuth.rpc('set_user_role', {target:id, new_role:sel.value});
+  sel.disabled = false;
+  $a('usersMsg').textContent = error ? error.message : 'Saved.';
+  if(error) openUsersModal();
+}
+
+/* Sign out of Supabase too, and stop syncing */
+const _origLogout = logoutUser;
+logoutUser = function(){
+  _origLogout();
+  if(!currentUser){ CLOUD.stopPolling(); sbAuth.auth.signOut(); $a('manageUsersBtn').style.display = 'none'; }
+};
+
+sbAuth.auth.onAuthStateChange((ev, s) => setToken(s && s.access_token));
+sbAuth.auth.getSession().then(({data}) => { if(data.session) enterApp(data.session); });
 </script>
 
 </body>
