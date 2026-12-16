@@ -946,7 +946,7 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
       <h2>Employee Library</h2>
       <button class="btn btn-primary" onclick="LV.openEmp()">+ Add Employee</button>
     </div>
-    <p class="lv-sub">Master list used for the Employee dropdown when encoding leave. Format: <em>Last Name, First Name M.</em></p>
+    <p class="lv-sub">Master list used for the Employee dropdown when encoding leave. Enter each person\'s <em>Surname</em>, <em>First Name</em> and <em>Middle Name</em> separately — they are printed in their own boxes on every leave form.</p>
     <div class="toolbar">
       <input type="text" id="lvSearchEmp" placeholder="🔍  Search employee…" oninput="LV.renderEmployees()">
       <select id="lvFilterStatus" onchange="LV.renderEmployees()"><option value="">All Status</option><option>Regular</option><option>Casual</option><option>Job Order</option></select>
@@ -955,7 +955,7 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
     <div class="card">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>No.</th><th>Employee Name</th><th>Position</th><th>Status</th><th>Leave Entries</th><th>Actions</th></tr></thead>
+          <thead><tr><th>No.</th><th>Surname</th><th>First Name</th><th>Middle Name</th><th>Position</th><th>Status</th><th>Leave Entries</th><th>Actions</th></tr></thead>
           <tbody id="lvEmpBody"></tbody>
         </table>
       </div>
@@ -1037,7 +1037,9 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
     </div>
     <div class="modal-body">
       <div class="form-grid">
-        <div class="form-group full"><label for="lv-m-name">Full Name</label><input id="lv-m-name" placeholder="Last Name, First Name M.I." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();LV.saveEmp()}"></div>
+        <div class="form-group full"><label for="lv-m-last">Surname</label><input id="lv-m-last" placeholder="e.g. Rogers" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();LV.saveEmp()}"></div>
+        <div class="form-group"><label for="lv-m-first">First Name</label><input id="lv-m-first" placeholder="e.g. Aida" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();LV.saveEmp()}"></div>
+        <div class="form-group"><label for="lv-m-mid">Middle Name <span style="text-transform:none;font-weight:400">(optional)</span></label><input id="lv-m-mid" placeholder="e.g. Olarte" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();LV.saveEmp()}"></div>
         <div class="form-group full"><label for="lv-m-status">Status</label><select id="lv-m-status"><option>Regular</option><option>Casual</option><option>Job Order</option></select></div>
         <div class="form-group full"><label for="lv-m-pos">Position / Designation <span style="text-transform:none;font-weight:400">(printed on the Leave Form)</span></label><input id="lv-m-pos" placeholder="e.g. Agricultural Technologist II" autocomplete="off"></div>
       </div>
@@ -3373,7 +3375,7 @@ applyAuthState();
     T('(First)', 735, 247, { size: 7.6, style: 'bold' });
     T('(Middle)', 888, 247, { size: 7.6, style: 'bold' });
     T('Office of the City Agriculturist', 103, 276, { size: 9.5, style: 'bold' });
-    var nm = parseName(d.name);
+    var nm = d.nameParts || parseName(d.name);          // surname / first / middle printed in their own boxes
     fitText(nm.last.toUpperCase(),   577, 276, 190, { size: 9.5, style: 'bold' });
     fitText(nm.first.toUpperCase(),  760, 276, 165, { size: 9.5, style: 'bold' });
     fitText(nm.middle.toUpperCase(), 925, 276, 205, { size: 9.5, style: 'bold' });
@@ -3553,7 +3555,7 @@ applyAuthState();
     T('(First)', 448, 242, { size: 8, align: 'c' });
     T('(M.I)', 555, 242, { size: 8, align: 'c' });
     fit(d.office || 'Office of the City Agriculturist', 162, 272, 140, { size: 8.5, style: 'bold' });
-    var nm = LF.parseName(d.name);
+    var nm = d.nameParts || LF.parseName(d.name);
     var mi = (nm.middle || '').trim(); if (mi) mi = mi.charAt(0).toUpperCase() + '.';
     fit(nm.last.toUpperCase(),  342, 272, 190, { size: 9, style: 'bold' });
     fit(nm.first.toUpperCase(), 448, 272, 100, { size: 9, style: 'bold' });
@@ -3672,9 +3674,10 @@ applyAuthState();
     }).join(' & ');
   }
   /** "Rogers, Aida O." → "AIDA O. ROGERS" */
-  function signName(full, parse) {
-    var n = parse(full);
-    return [n.first, n.middle, n.last].filter(Boolean).join(' ').toUpperCase();
+  function signName(full, parse, parts) {
+    var n = parts || parse(full), m = String(n.middle || '').trim();
+    if (m) m = m.charAt(0).toUpperCase() + '.';
+    return [n.first, m, n.last].filter(Boolean).join(' ').toUpperCase();
   }
 
   /**
@@ -3739,7 +3742,7 @@ applyAuthState();
     /* ---- signature block ---- */
     var sy = end2 + 63.4, cx = 442;
     text('Sincerely yours,', 393.1, sy);
-    text(signName(d.name, LF.parseName), cx, sy + 44.8, 'bold', 'c');
+    text(signName(d.name, LF.parseName, d.nameParts), cx, sy + 44.8, 'bold', 'c');
     if (d.position) text(String(d.position), cx, sy + 60.7, 'normal', 'c');
 
     /* ---- approval strip ---- */
@@ -3840,6 +3843,19 @@ function findEmp(name){
   if(!k) return null;
   return S.employees.find(e=>e.name.toLowerCase()===k) || null;
 }
+/* Name parts: employees now store surname / first / middle separately (e.last, e.first, e.middle).
+   Older records only have e.name ("Last, First M.") – those are split on the fly. */
+const NAME_SUFFIX = /^(jr|sr|ii|iii|iv|v)\.?$/i;
+function empParts(emp, fallbackName){
+  if(emp && (emp.last || emp.first)) return {last:emp.last||'', first:emp.first||'', middle:emp.middle||''};
+  const p = OCALeaveForm.parseName((emp && emp.name) || fallbackName || '');
+  const t = p.first.split(' ');
+  if(t.length>1 && NAME_SUFFIX.test(t[t.length-1])){ const sfx=t.pop(); p.first=t.join(' '); p.last=(p.last+' '+sfx).trim(); }
+  return p;
+}
+const midInitial = m => { m=String(m||'').trim(); return m ? m.charAt(0).toUpperCase()+'.' : ''; };
+/* compact display name used everywhere in the calendar: "Surname, First Name M." */
+const composeName = (l,f,m) => l+', '+f+(midInitial(m)?' '+midInitial(m):'');
 
 /* ═══════════════════════════════════════════════════════════════
    PERSISTENCE  (local cache + Supabase, same project as Training)
@@ -4082,15 +4098,19 @@ function renderMatrix(){
 function renderEmployees(){
   const q=($('lvSearchEmp').value||'').trim().toLowerCase(), st=$('lvFilterStatus').value;
   const counts={}; S.entries.forEach(e=>{const k=e.employee.toLowerCase(); counts[k]=(counts[k]||0)+1;});
-  const rows=S.employees.slice().sort((a,b)=>a.name.localeCompare(b.name)).filter(e=>(!st||e.status===st)&&(!q||e.name.toLowerCase().indexOf(q)>=0));
+  const rows=S.employees.slice().sort((a,b)=>a.name.localeCompare(b.name)).filter(e=>{
+    if(st && e.status!==st) return false;
+    if(!q) return true;
+    const p=empParts(e); return (e.name+' '+p.first+' '+p.middle+' '+p.last).toLowerCase().indexOf(q)>=0;
+  });
   $('lvEmpCount').textContent=rows.length+' of '+S.employees.length+' employees';
   const sc=s=>s==='Casual'?'casual':s==='Job Order'?'jo':'regular';
   $('lvEmpBody').innerHTML=rows.length?rows.map((e,i)=>{
-    const n=counts[e.name.toLowerCase()]||0, nm=esc(e.name).replace(/'/g,'&#39;');
-    return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(e.name)+'</strong></td><td>'+(e.position?esc(e.position):'<span style="color:var(--muted)">—</span>')+'</td><td><span class="lv-status '+sc(e.status)+'">'+esc(e.status||'Regular')+'</span></td><td>'+n+'</td>'
+    const n=counts[e.name.toLowerCase()]||0, p=empParts(e), dash='<span style="color:var(--muted)">—</span>';
+    return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(p.last)+'</strong></td><td>'+esc(p.first)+'</td><td>'+(p.middle?esc(p.middle):dash)+'</td><td>'+(e.position?esc(e.position):'<span style="color:var(--muted)">—</span>')+'</td><td><span class="lv-status '+sc(e.status)+'">'+esc(e.status||'Regular')+'</span></td><td>'+n+'</td>'
       +'<td><div class="lv-actions"><button class="btn btn-outline btn-sm" onclick="LV.openEmp(this.dataset.n)" data-n="'+esc(e.name)+'">Edit</button>'
       +'<button class="btn btn-danger btn-sm" onclick="LV.delEmp(this.dataset.n)" data-n="'+esc(e.name)+'">Delete</button></div></td></tr>';
-  }).join(''):'<tr><td colspan="6"><div class="lv-none">No employees match.</div></td></tr>';
+  }).join(''):'<tr><td colspan="8"><div class="lv-none">No employees match.</div></td></tr>';
 }
 
 /* ── Holidays ── */
@@ -4210,23 +4230,29 @@ function openEmp(name){
   editEmpName=name||null;
   const e=name?S.employees.find(x=>x.name===name):null;
   $('lvEmpTitle').textContent=e?'Edit Employee':'Add Employee';
-  $('lv-m-name').value=e?e.name:''; $('lv-m-status').value=e?(e.status||'Regular'):'Regular'; $('lv-m-pos').value=e?(e.position||''):'';
-  $('lv-m-name').classList.remove('lv-field-err');
-  openModal('emp'); setTimeout(()=>$('lv-m-name').focus(),60);
+  const p=e?empParts(e):{last:'',first:'',middle:''};
+  $('lv-m-last').value=p.last; $('lv-m-first').value=p.first; $('lv-m-mid').value=p.middle;
+  $('lv-m-status').value=e?(e.status||'Regular'):'Regular'; $('lv-m-pos').value=e?(e.position||''):'';
+  ['lv-m-last','lv-m-first','lv-m-mid'].forEach(id=>$(id).classList.remove('lv-field-err'));
+  openModal('emp'); setTimeout(()=>$('lv-m-last').focus(),60);
 }
 function saveEmp(){
   if(!isAdmin()) return;
-  const nm=$('lv-m-name').value.replace(/\s+/g,' ').trim(), st=$('lv-m-status').value, pos=($('lv-m-pos').value||'').replace(/\s+/g,' ').trim();
-  if(!nm){ $('lv-m-name').classList.add('lv-field-err'); notify('Employee name is required.','error'); return; }
+  const clean=id=>($(id).value||'').replace(/\s+/g,' ').trim();
+  const last=clean('lv-m-last'), first=clean('lv-m-first'), mid=clean('lv-m-mid'), st=$('lv-m-status').value, pos=clean('lv-m-pos');
+  ['lv-m-last','lv-m-first','lv-m-mid'].forEach(id=>$(id).classList.remove('lv-field-err'));
+  if(!last){ $('lv-m-last').classList.add('lv-field-err'); notify('Surname is required.','error'); return; }
+  if(!first){ $('lv-m-first').classList.add('lv-field-err'); notify('First name is required.','error'); return; }
+  const nm=composeName(last,first,mid);
   const dup=S.employees.find(x=>x.name.toLowerCase()===nm.toLowerCase() && x.name!==editEmpName);
-  if(dup){ $('lv-m-name').classList.add('lv-field-err'); notify('That employee is already in the library.','error'); return; }
+  if(dup){ ['lv-m-last','lv-m-first','lv-m-mid'].forEach(id=>$(id).classList.add('lv-field-err')); notify('That employee is already in the library.','error'); return; }
   if(editEmpName){
     const e=S.employees.find(x=>x.name===editEmpName);
     if(e){
       if(e.name!==nm){ S.entries.forEach(x=>{ if(x.employee===e.name) x.employee=nm; }); meta.tomb.push('m:'+e.name.toLowerCase()); }
-      e.name=nm; e.status=st; e.position=pos;
+      e.name=nm; e.last=last; e.first=first; e.middle=mid; e.status=st; e.position=pos;
     }
-  } else S.employees.push({name:nm,status:st,position:pos});
+  } else S.employees.push({name:nm,last:last,first:first,middle:mid,status:st,position:pos});
   touch(); closeModal('emp'); renderAll();
 }
 function delEmp(name){
@@ -4332,7 +4358,7 @@ async function printCompForm(e){
   catch(err){ notify('Could not load the PDF library. Check your internet connection and try again.','error'); return; }
   try{
     const doc = OCACompLeaveForm.build(JsPDF, {
-      name: e.employee,
+      name: e.employee, nameParts: empParts(emp, e.employee),
       position: position,
       dateFiling: e.createdAt || Date.now(),
       workingDays: workDays(e.start, e.end, holMap()),
@@ -4354,7 +4380,7 @@ async function printWellnessForm(e){
   catch(err){ notify('Could not load the PDF library. Check your internet connection and try again.','error'); return; }
   try{
     const doc = OCAWellnessForm.build(JsPDF, {
-      name: e.employee,
+      name: e.employee, nameParts: empParts(findEmp(e.employee), e.employee),
       dateFiling: e.createdAt || Date.now(),
       purpose: (e.remarks||'').trim(),
       workingDays: workDays(e.start, e.end, holMap()),
@@ -4391,7 +4417,7 @@ async function printForm(id){
     const key = FORM_TYPE_KEY[e.type] || null;
     const others = key ? '' : (e.type==='CL' ? 'Compensatory Leave' : ((e.remarks||'').trim() || (typeName(e.type)+' Leave')));
     const doc = OCALeaveForm.build(JsPDF, {
-      name: e.employee,
+      name: e.employee, nameParts: empParts(emp, e.employee),
       dateFiling: e.createdAt || Date.now(),          // date the entry was encoded in the system
       position: position,
       leaveKey: key, othersText: others,
