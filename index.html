@@ -498,6 +498,10 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
 .lv-matrix thead .c1,.lv-matrix thead .c2{z-index:5;background:var(--green);color:#fff;text-align:left}
 .lv-matrix thead .c2{text-align:center}
 .lv-matrix thead tr.lv-tot .c1,.lv-matrix thead tr.lv-tot .c2{background:#e8f5e8;color:var(--green)}
+.lv-matrix td.c1 .lv-mn{display:block;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.lv-matrix td.c1 .lv-mp{display:block;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-weight:400;color:var(--muted);line-height:1.2}
+.lv-matrix tr.lv-grp td{background:#e8f5e8;color:var(--green);font-weight:700;height:24px;border-right-color:transparent}
+.lv-matrix tr.lv-grp td.c1{background:#e8f5e8}
 .lv-matrix .wk{background:#f3f3ef}
 .lv-matrix th.wk{background:#2f6f2f;color:#dfeedf}
 .lv-matrix th.hd{background:#c00000!important;color:#fff!important}
@@ -934,7 +938,8 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
     </div>
     <div class="toolbar lv-noprint">
       <input type="text" id="lvSearchMatrix" placeholder="🔍  Filter employee…" oninput="LV.renderMatrix()">
-      <span class="lv-toolbar-note">Employee × day. “Total Days” counts working days only (weekends and holidays excluded).</span>
+      <select id="lvFilterFacMatrix" onchange="LV.renderMatrix()" title="Filter by facility"><option value="">All Facilities</option><option>Main Office</option><option>Bagsakan Center</option><option>City Nursery</option><option>City Forest Park</option><option>Hatchery</option><option value="__none">Unassigned</option></select>
+      <span class="lv-toolbar-note">All employees, grouped by facility and arranged by designation. Pick a facility to categorize its employees under each designation. Employee × day. “Total Days” counts working days only (weekends and holidays excluded).</span>
     </div>
     <div class="lv-legend" id="lvLegend2"></div>
     <div class="lv-matrix-wrap" id="lvMatrixWrap"></div>
@@ -950,12 +955,13 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
     <div class="toolbar">
       <input type="text" id="lvSearchEmp" placeholder="🔍  Search employee…" oninput="LV.renderEmployees()">
       <select id="lvFilterStatus" onchange="LV.renderEmployees()"><option value="">All Status</option><option>Regular</option><option>Casual</option><option>Job Order</option></select>
+      <select id="lvFilterFacEmp" onchange="LV.renderEmployees()"><option value="">All Facilities</option><option>Main Office</option><option>Bagsakan Center</option><option>City Nursery</option><option>City Forest Park</option><option>Hatchery</option><option value="__none">Unassigned</option></select>
     </div>
     <div class="lv-count-note" id="lvEmpCount"></div>
     <div class="card">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>No.</th><th>Surname</th><th>First Name</th><th>Middle Name</th><th>Position</th><th>Status</th><th>Leave Entries</th><th>Actions</th></tr></thead>
+          <thead><tr><th>No.</th><th>Surname</th><th>First Name</th><th>Middle Name</th><th>Position</th><th>Facility</th><th>Status</th><th>Leave Entries</th><th>Actions</th></tr></thead>
           <tbody id="lvEmpBody"></tbody>
         </table>
       </div>
@@ -1041,6 +1047,7 @@ body.mod-train #switchModuleBtn, body.mod-leave #switchModuleBtn{display:inline-
         <div class="form-group"><label for="lv-m-first">First Name</label><input id="lv-m-first" placeholder="e.g. Aida" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();LV.saveEmp()}"></div>
         <div class="form-group"><label for="lv-m-mid">Middle Name <span style="text-transform:none;font-weight:400">(optional)</span></label><input id="lv-m-mid" placeholder="e.g. Olarte" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();LV.saveEmp()}"></div>
         <div class="form-group full"><label for="lv-m-status">Status</label><select id="lv-m-status"><option>Regular</option><option>Casual</option><option>Job Order</option></select></div>
+        <div class="form-group full"><label for="lv-m-fac">Facility <span style="text-transform:none;font-weight:400">(not printed on the leave forms)</span></label><select id="lv-m-fac"><option value="">— Select facility —</option><option>Main Office</option><option>Bagsakan Center</option><option>City Nursery</option><option>City Forest Park</option><option>Hatchery</option></select></div>
         <div class="form-group full"><label for="lv-m-pos">Position / Designation <span style="text-transform:none;font-weight:400">(printed on the Leave Form)</span></label><input id="lv-m-pos" placeholder="e.g. Agricultural Technologist II" autocomplete="off"></div>
       </div>
     </div>
@@ -3607,7 +3614,9 @@ applyAuthState();
     box(101, 619); T('For Approval', 110, 620, { size: 8 });
     box(101, 645); T('For disapproval due to', 110, 646, { size: 8 });
     L(94, 663, 372, 663, 0.25); L(94, 685, 372, 685, 0.25); L(94, 707, 372, 707, 0.25);
-    L(408, 692, 592, 692, 0.25);
+    L(408, 670, 592, 670, 0.25);
+    T('ENGR. JULIUS B. MONGE', 500, 680, { size: 7.4, style: 'bold', align: 'c' });
+    T('City Agriculturist', 500, 691, { size: 7, align: 'c' });
     T('(Head of Office)', 500, 702, { size: 7.4, align: 'c' });
 
     /* ---------- city mayor ---------- */
@@ -4059,58 +4068,85 @@ function renderEntries(){
 }
 
 /* ── Matrix ── */
+const FACILITIES=['Main Office','Bagsakan Center','City Nursery','City Forest Park','Hatchery'];
 function renderMatrix(){
   const y=view.y, m=view.m, hm=holMap(), dim=new Date(y,m+1,0).getDate();
   const r=monthRange(y,m), lo=r[0], hi=r[1];
-  const q=($('lvSearchMatrix').value||'').trim().toLowerCase();
-  const byEmp=new Map();
+  const q=($('lvSearchMatrix').value||'').trim().toLowerCase(), fsel=$('lvFilterFacMatrix').value;
+  const byEmp=new Map();                                   // this month's entries per employee
   S.entries.forEach(e=>{ if(e.end<lo||e.start>hi) return; if(!byEmp.has(e.employee)) byEmp.set(e.employee,[]); byEmp.get(e.employee).push(e); });
-  const names=[...byEmp.keys()].sort((a,b)=>a.localeCompare(b));
-  const shown=names.filter(n=>!q||n.toLowerCase().indexOf(q)>=0);
+
+  // every employee in the library (with or without leave) + anyone who has entries but is not in the library
+  const people=S.employees.map(e=>({name:e.name, pos:e.position||'', fac:e.facility||''}));
+  const known=new Set(people.map(p=>p.name.toLowerCase()));
+  byEmp.forEach((_,nm)=>{ if(!known.has(nm.toLowerCase())) people.push({name:nm,pos:'',fac:''}); });
+
+  const facRank=f=>{ const i=FACILITIES.indexOf(f); return i<0 ? (f?FACILITIES.length:FACILITIES.length+1) : i; };   // listed facilities, other, unassigned
+  const byDesig=(a,b)=>(a.pos?0:1)-(b.pos?0:1) || a.pos.localeCompare(b.pos,undefined,{numeric:true,sensitivity:'base'}) || a.name.localeCompare(b.name);
+  people.sort((a,b)=>facRank(a.fac)-facRank(b.fac) || (a.fac||'').localeCompare(b.fac||'') || byDesig(a,b));
+
+  const shown=people.filter(p=>{
+    if(fsel && (fsel==='__none' ? !!p.fac : p.fac!==fsel)) return false;
+    return !q || (p.name+' '+p.pos+' '+p.fac).toLowerCase().indexOf(q)>=0;
+  });
   const dow=['Su','Mo','Tu','We','Th','Fr','Sa'];
   const days=[]; for(let d=1;d<=dim;d++){ const dt=new Date(y,m,d); days.push({d:d, ds:iso(dt), w:dt.getDay()}); }
   const cls=(x)=> (x.w===0||x.w===6?' wk':'')+(hm[x.ds]?' hd':'');
 
-  let head1='<tr><th class="c1">Employee</th><th class="c2" title="Working days on leave (weekends and holidays excluded)">Total Days</th>'
+  let head1='<tr><th class="c1">Employee / Designation</th><th class="c2" title="Working days on leave (weekends and holidays excluded)">Total Days</th>'
     + days.map(x=>'<th class="'+cls(x).trim()+'" title="'+esc(hm[x.ds]||fmtLong(x.ds))+'">'+x.d+'<br><span class="lv-dow">'+dow[x.w]+'</span></th>').join('')+'</tr>';
-  let head2='<tr class="lv-tot"><th class="c1">Total on leave (per day)</th><th class="c2"></th>'
-    + days.map(x=>{ const n=names.filter(nm=>byEmp.get(nm).some(e=>e.start<=x.ds&&e.end>=x.ds)).length; return '<th>'+(n||'')+'</th>'; }).join('')+'</tr>';
+  let head2='<tr class="lv-tot"><th class="c1">Total on leave (per day)'+(fsel?' — '+(fsel==='__none'?'Unassigned':esc(fsel)):'')+'</th><th class="c2"></th>'
+    + days.map(x=>{ const n=shown.filter(p=>(byEmp.get(p.name)||[]).some(e=>e.start<=x.ds&&e.end>=x.ds)).length; return '<th>'+(n||'')+'</th>'; }).join('')+'</tr>';
 
-  const body=shown.map(nm=>{
-    const list=byEmp.get(nm); let tot=0;
+  const grouped=!fsel;                                     // facility sub-headings only when viewing all facilities
+  const counts={}; shown.forEach(p=>{ const k=p.fac||'Unassigned'; counts[k]=(counts[k]||0)+1; });
+  const posKey=p=>p.pos||'No designation';
+  const posCounts={}; shown.forEach(p=>{ const k=posKey(p); posCounts[k]=(posCounts[k]||0)+1; });
+  let lastFac=null, lastPos=null;
+  const body=shown.map(p=>{
+    const list=byEmp.get(p.name)||[]; let tot=0, out='';
+    if(!grouped && posKey(p)!==lastPos){                   // a single facility is selected → categorize by designation
+      lastPos=posKey(p);
+      out+='<tr class="lv-grp"><td class="c1">'+esc(lastPos)+' <span style="font-weight:400">('+posCounts[lastPos]+')</span></td><td class="c2"></td><td colspan="'+dim+'"></td></tr>';
+    }
+    if(grouped && (p.fac||'Unassigned')!==lastFac){
+      lastFac=p.fac||'Unassigned';
+      out+='<tr class="lv-grp"><td class="c1">'+esc(lastFac)+' <span style="font-weight:400">('+counts[lastFac]+')</span></td><td class="c2"></td><td colspan="'+dim+'"></td></tr>';
+    }
     const tds=days.map(x=>{
       const e=list.find(z=>z.start<=x.ds&&z.end>=x.ds);
       if(!e) return '<td class="'+cls(x).trim()+'"></td>';
       if(x.w!==0&&x.w!==6&&!hm[x.ds]) tot++;
-      return '<td class="lv-cell'+cls(x)+'" style="background:'+typeColor(e.type)+'" title="'+esc(nm+' — '+typeName(e.type)+(e.remarks?' ('+e.remarks+')':''))+'">'+esc(e.type)+'</td>';
+      return '<td class="lv-cell'+cls(x)+'" style="background:'+typeColor(e.type)+'" title="'+esc(p.name+' — '+typeName(e.type)+(e.remarks?' ('+e.remarks+')':''))+'">'+esc(e.type)+'</td>';
     }).join('');
-    return '<tr><td class="c1" title="'+esc(nm)+'">'+esc(nm)+'</td><td class="c2">'+tot+'</td>'+tds+'</tr>';
+    return out+'<tr><td class="c1" title="'+esc(p.name+(p.pos?' — '+p.pos:'')+(p.fac?' · '+p.fac:''))+'"><span class="lv-mn">'+esc(p.name)+'</span><span class="lv-mp">'+(p.pos?esc(p.pos):'—')+'</span></td><td class="c2">'+tot+'</td>'+tds+'</tr>';
   }).join('');
 
   const wrap=$('lvMatrixWrap');
   wrap.innerHTML='<table class="lv-matrix"><thead>'+head1+head2+'</thead><tbody>'
-    +(body||'<tr><td class="c1" colspan="'+(dim+2)+'" style="text-align:center;color:var(--muted);padding:26px">No employees on leave this month.</td></tr>')
+    +(body||'<tr><td class="c1" colspan="'+(dim+2)+'" style="text-align:center;color:var(--muted);padding:26px">No employees to show.</td></tr>')
     +'</tbody></table>';
   const hr=wrap.querySelector('thead tr'); if(hr) wrap.style.setProperty('--lv-hrow', hr.offsetHeight+'px');
 }
 
 /* ── Employees ── */
 function renderEmployees(){
-  const q=($('lvSearchEmp').value||'').trim().toLowerCase(), st=$('lvFilterStatus').value;
+  const q=($('lvSearchEmp').value||'').trim().toLowerCase(), st=$('lvFilterStatus').value, fsel=$('lvFilterFacEmp').value;
   const counts={}; S.entries.forEach(e=>{const k=e.employee.toLowerCase(); counts[k]=(counts[k]||0)+1;});
   const rows=S.employees.slice().sort((a,b)=>a.name.localeCompare(b.name)).filter(e=>{
     if(st && e.status!==st) return false;
+    if(fsel && (fsel==='__none' ? !!e.facility : e.facility!==fsel)) return false;
     if(!q) return true;
-    const p=empParts(e); return (e.name+' '+p.first+' '+p.middle+' '+p.last).toLowerCase().indexOf(q)>=0;
+    const p=empParts(e); return (e.name+' '+p.first+' '+p.middle+' '+p.last+' '+(e.facility||'')).toLowerCase().indexOf(q)>=0;
   });
   $('lvEmpCount').textContent=rows.length+' of '+S.employees.length+' employees';
   const sc=s=>s==='Casual'?'casual':s==='Job Order'?'jo':'regular';
   $('lvEmpBody').innerHTML=rows.length?rows.map((e,i)=>{
     const n=counts[e.name.toLowerCase()]||0, p=empParts(e), dash='<span style="color:var(--muted)">—</span>';
-    return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(p.last)+'</strong></td><td>'+esc(p.first)+'</td><td>'+(p.middle?esc(p.middle):dash)+'</td><td>'+(e.position?esc(e.position):'<span style="color:var(--muted)">—</span>')+'</td><td><span class="lv-status '+sc(e.status)+'">'+esc(e.status||'Regular')+'</span></td><td>'+n+'</td>'
+    return '<tr><td>'+(i+1)+'</td><td><strong>'+esc(p.last)+'</strong></td><td>'+esc(p.first)+'</td><td>'+(p.middle?esc(p.middle):dash)+'</td><td>'+(e.position?esc(e.position):'<span style="color:var(--muted)">—</span>')+'</td><td>'+(e.facility?esc(e.facility):'<span style="color:var(--muted)">—</span>')+'</td><td><span class="lv-status '+sc(e.status)+'">'+esc(e.status||'Regular')+'</span></td><td>'+n+'</td>'
       +'<td><div class="lv-actions"><button class="btn btn-outline btn-sm" onclick="LV.openEmp(this.dataset.n)" data-n="'+esc(e.name)+'">Edit</button>'
       +'<button class="btn btn-danger btn-sm" onclick="LV.delEmp(this.dataset.n)" data-n="'+esc(e.name)+'">Delete</button></div></td></tr>';
-  }).join(''):'<tr><td colspan="8"><div class="lv-none">No employees match.</div></td></tr>';
+  }).join(''):'<tr><td colspan="9"><div class="lv-none">No employees match.</div></td></tr>';
 }
 
 /* ── Holidays ── */
@@ -4232,14 +4268,16 @@ function openEmp(name){
   $('lvEmpTitle').textContent=e?'Edit Employee':'Add Employee';
   const p=e?empParts(e):{last:'',first:'',middle:''};
   $('lv-m-last').value=p.last; $('lv-m-first').value=p.first; $('lv-m-mid').value=p.middle;
-  $('lv-m-status').value=e?(e.status||'Regular'):'Regular'; $('lv-m-pos').value=e?(e.position||''):'';
+  $('lv-m-status').value=e?(e.status||'Regular'):'Regular'; $('lv-m-pos').value=e?(e.position||''):''; { const f=e?(e.facility||''):'', sel=$('lv-m-fac');
+    if(f && ![...sel.options].some(o=>o.value===f)) sel.add(new Option(f,f));      // keep an older free-text value selectable
+    sel.value=f; }
   ['lv-m-last','lv-m-first','lv-m-mid'].forEach(id=>$(id).classList.remove('lv-field-err'));
   openModal('emp'); setTimeout(()=>$('lv-m-last').focus(),60);
 }
 function saveEmp(){
   if(!isAdmin()) return;
   const clean=id=>($(id).value||'').replace(/\s+/g,' ').trim();
-  const last=clean('lv-m-last'), first=clean('lv-m-first'), mid=clean('lv-m-mid'), st=$('lv-m-status').value, pos=clean('lv-m-pos');
+  const last=clean('lv-m-last'), first=clean('lv-m-first'), mid=clean('lv-m-mid'), st=$('lv-m-status').value, pos=clean('lv-m-pos'), fac=clean('lv-m-fac');
   ['lv-m-last','lv-m-first','lv-m-mid'].forEach(id=>$(id).classList.remove('lv-field-err'));
   if(!last){ $('lv-m-last').classList.add('lv-field-err'); notify('Surname is required.','error'); return; }
   if(!first){ $('lv-m-first').classList.add('lv-field-err'); notify('First name is required.','error'); return; }
@@ -4250,9 +4288,9 @@ function saveEmp(){
     const e=S.employees.find(x=>x.name===editEmpName);
     if(e){
       if(e.name!==nm){ S.entries.forEach(x=>{ if(x.employee===e.name) x.employee=nm; }); meta.tomb.push('m:'+e.name.toLowerCase()); }
-      e.name=nm; e.last=last; e.first=first; e.middle=mid; e.status=st; e.position=pos;
+      e.name=nm; e.last=last; e.first=first; e.middle=mid; e.status=st; e.position=pos; e.facility=fac;
     }
-  } else S.employees.push({name:nm,last:last,first:first,middle:mid,status:st,position:pos});
+  } else S.employees.push({name:nm,last:last,first:first,middle:mid,status:st,position:pos,facility:fac});
   touch(); closeModal('emp'); renderAll();
 }
 function delEmp(name){
