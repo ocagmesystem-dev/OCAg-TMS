@@ -3487,7 +3487,7 @@ applyAuthState();
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
    OCAWellnessForm — Application for Wellness Leave (WL), City of Maasin
-   Used for JOB ORDER personnel (leave type "OT – Other"). Vector A4 PDF built
+   Used for JOB ORDER personnel (leave type "WL – Wellness Leave"). Vector A4 PDF built
    with jsPDF; layout follows "Wellness-Leave-Application-Form-Job-Orders".
    Re-uses the helpers + city seal exported by OCALeaveForm.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -3792,7 +3792,7 @@ const TYPES = [
   {code:'SP', name:'Solo Parent Leave',       color:'#D5A6E6'},
   {code:'CL', name:'Compensatory Leave',       color:'#A9D18E'},
   {code:'SEL',name:'Special Emergency (Calamity) Leave', color:'#7FD1C7'},
-  {code:'OT', name:'Other',                   color:'#E7E6E6'}
+  {code:'WL', name:'Wellness Leave',          color:'#E7E6E6'}
 ];
 const TYPE_BY = {}; TYPES.forEach(t=>TYPE_BY[t.code]=t);
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -3819,7 +3819,13 @@ const uid = () => 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2
 const fmt = s => s ? parse(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '';
 const fmtLong = s => parse(s).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 const byName = (a,b) => a.employee.localeCompare(b.employee);
-const typeColor = c => (TYPE_BY[c]||TYPE_BY.OT).color;
+const typeColor = c => (TYPE_BY[c]||TYPE_BY.WL).color;
+// Legacy: the old "OT – Other" leave type is now "WL – Wellness Leave". Convert any stored/synced entries.
+function migrateTypes(){
+  let n=0;
+  (S.entries||[]).forEach(e=>{ if(e && e.type==='OT'){ e.type='WL'; n++; } });
+  return n>0;
+}
 const typeName = c => (TYPE_BY[c]||{name:c}).name;
 const notify = (m,t) => { try{ showNotification(m,t||'info'); }catch(_){} };
 
@@ -3877,6 +3883,7 @@ function loadLocalOrSeed(){
     if(o && o.S && Array.isArray(o.S.entries) && Array.isArray(o.S.employees)){
       S={entries:o.S.entries, employees:o.S.employees, holidays:Array.isArray(o.S.holidays)?o.S.holidays:[]};
       meta=Object.assign({baseRev:0,dirty:false,synced:false,tomb:[]}, o.meta||{}, {synced:false});
+      if(migrateTypes()){ meta.dirty=true; saveLocal(); }
       return;
     }
   }catch(e){}
@@ -3895,7 +3902,9 @@ function touch(){
 function applyRemote(d){
   S={entries:d.entries, employees:Array.isArray(d.employees)?d.employees:[], holidays:Array.isArray(d.holidays)?d.holidays:[]};
   meta.baseRev=d.rev; meta.tomb=[]; meta.dirty=false;
+  const migrated=migrateTypes();
   saveLocal(); renderAll();
+  if(migrated) touch();          // push the converted types back to the cloud
 }
 // Union merge used only when we hold unsynced edits and someone else saved first.
 // Local wins on the same record; records we deleted are not resurrected (tombstones).
@@ -3908,6 +3917,7 @@ function mergeRemote(d){
   const hols=new Map(S.holidays.map(h=>[h.date,h]));
   (d.holidays||[]).forEach(h=>{ if(!hols.has(h.date) && !tomb.has('h:'+h.date)) hols.set(h.date,h); });
   S={entries:[...ents.values()], employees:[...emps.values()], holidays:[...hols.values()]};
+  migrateTypes();
 }
 async function cloudPull(){
   if(typeof CLOUD==='undefined' || !CLOUD._sbGet) return 'offline';
@@ -4368,14 +4378,34 @@ function workDateList(s,e,hm){          // ISO dates of the working days only (s
 }
 // Which printed form an entry uses:
 //   CL (Compensatory Leave)                 → Compensatory Leave request letter
-//   OT (Other) by a Job Order employee      → Wellness Leave form
-//   everything else                         → CSC Form No. 6
+//   WL (Wellness Leave) by a Job Order employee → Wellness Leave form
+//   everything else (regular / casual, and WL by them) → CSC Form No. 6
 function usesCompForm(e){ return !!(e && e.type==='CL'); }
 function usesWellnessForm(e){
   const emp = e && findEmp(e.employee);
-  return !!(e && e.type==='OT' && emp && String(emp.status||'').trim().toLowerCase()==='job order');
+  return !!(e && e.type==='WL' && emp && String(emp.status||'').trim().toLowerCase()==='job order');
+}
+/* Filing-lead validation: the form can only be printed when the leave starts at least
+   MIN_LEAD_WORKDAYS working days (Mon–Fri, excluding holidays in the calendar) after today,
+   counting from tomorrow up to and including the start date. Sick Leave is exempt. */
+const MIN_LEAD_WORKDAYS = 5;
+function workdaysFromToday(startISO){
+  const t=new Date(); t.setHours(0,0,0,0);
+  const end=parse(startISO); let n=0, guard=0;
+  const d=new Date(t), hm=holMap();
+  while(d<end && guard++<4000){ d.setDate(d.getDate()+1); const w=d.getDay(); if(w!==0 && w!==6 && !hm[iso(d)]) n++; }
+  return n;
+}
+function printBlockReason(e){
+  if(!e || e.type==='SL' || !e.start) return '';
+  const n=workdaysFromToday(e.start);
+  if(n>=MIN_LEAD_WORKDAYS) return '';
+  return 'Cannot print: '+typeName(e.type)+' must start at least '+MIN_LEAD_WORKDAYS+' working days (excluding Saturdays, Sundays and holidays) from today. '
+       +'This leave starts '+(n<=0?'today or earlier':'in only '+n+' working day'+(n===1?'':'s'))+' ('+fmt(e.start)+'). Only Sick Leave is exempt.';
 }
 function formTitle(e){
+  const blocked=printBlockReason(e);
+  if(blocked) return blocked;
   return usesCompForm(e) ? 'Generate Compensatory Leave Letter (PDF)'
        : usesWellnessForm(e) ? 'Generate Wellness Leave Form (PDF)'
        : 'Generate CSC Form No. 6 (PDF)';
@@ -4436,6 +4466,8 @@ async function printWellnessForm(e){
 async function printForm(id){
   const e = S.entries.find(x=>x.id===id);
   if(!e){ notify('Leave entry not found.','error'); return; }
+  const blocked=printBlockReason(e);
+  if(blocked){ notify(blocked,'warning'); return; }
   if(usesCompForm(e)) return printCompForm(e);
   if(usesWellnessForm(e)) return printWellnessForm(e);
   if(!window.OCALeaveForm){ notify('Leave form generator is not available.','error'); return; }
@@ -4453,7 +4485,7 @@ async function printForm(id){
   catch(err){ notify('Could not load the PDF library. Check your internet connection and try again.','error'); return; }
   try{
     const key = FORM_TYPE_KEY[e.type] || null;
-    const others = key ? '' : (e.type==='CL' ? 'Compensatory Leave' : ((e.remarks||'').trim() || (typeName(e.type)+' Leave')));
+    const others = key ? '' : (e.type==='CL' ? 'Compensatory Leave' : e.type==='WL' ? 'Wellness Leave' : ((e.remarks||'').trim() || (typeName(e.type)+' Leave')));
     const doc = OCALeaveForm.build(JsPDF, {
       name: e.employee, nameParts: empParts(emp, e.employee),
       dateFiling: e.createdAt || Date.now(),          // date the entry was encoded in the system
