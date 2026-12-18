@@ -4385,27 +4385,7 @@ function usesWellnessForm(e){
   const emp = e && findEmp(e.employee);
   return !!(e && e.type==='WL' && emp && String(emp.status||'').trim().toLowerCase()==='job order');
 }
-/* Filing-lead validation: the form can only be printed when the leave starts at least
-   MIN_LEAD_WORKDAYS working days (Mon–Fri, excluding holidays in the calendar) after today,
-   counting from tomorrow up to and including the start date. Sick Leave is exempt. */
-const MIN_LEAD_WORKDAYS = 5;
-function workdaysFromToday(startISO){
-  const t=new Date(); t.setHours(0,0,0,0);
-  const end=parse(startISO); let n=0, guard=0;
-  const d=new Date(t), hm=holMap();
-  while(d<end && guard++<4000){ d.setDate(d.getDate()+1); const w=d.getDay(); if(w!==0 && w!==6 && !hm[iso(d)]) n++; }
-  return n;
-}
-function printBlockReason(e){
-  if(!e || e.type==='SL' || !e.start) return '';
-  const n=workdaysFromToday(e.start);
-  if(n>=MIN_LEAD_WORKDAYS) return '';
-  return 'Cannot print: '+typeName(e.type)+' must start at least '+MIN_LEAD_WORKDAYS+' working days (excluding Saturdays, Sundays and holidays) from today. '
-       +'This leave starts '+(n<=0?'today or earlier':'in only '+n+' working day'+(n===1?'':'s'))+' ('+fmt(e.start)+'). Only Sick Leave is exempt.';
-}
 function formTitle(e){
-  const blocked=printBlockReason(e);
-  if(blocked) return blocked;
   return usesCompForm(e) ? 'Generate Compensatory Leave Letter (PDF)'
        : usesWellnessForm(e) ? 'Generate Wellness Leave Form (PDF)'
        : 'Generate CSC Form No. 6 (PDF)';
@@ -4466,8 +4446,6 @@ async function printWellnessForm(e){
 async function printForm(id){
   const e = S.entries.find(x=>x.id===id);
   if(!e){ notify('Leave entry not found.','error'); return; }
-  const blocked=printBlockReason(e);
-  if(blocked){ notify(blocked,'warning'); return; }
   if(usesCompForm(e)) return printCompForm(e);
   if(usesWellnessForm(e)) return printWellnessForm(e);
   if(!window.OCALeaveForm){ notify('Leave form generator is not available.','error'); return; }
